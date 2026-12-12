@@ -1,0 +1,913 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Radar de leilões</title><style>:root{--fundo:#f3f5f9;--card:#fff;--tinta:#0d1b2e;--suave:#5b6b80;--azul:#07204a;--acento:#418efd;--verde:#12805c;--linha:#e3e8ef;--amar:#b45309;--verm:#c2410c;
+--vfundo:#e7f6ef;--afundo:#fff4e0;--rfundo:#fdecea;--cfundo:#eef2f8}
+@media (prefers-color-scheme:dark){:root{--fundo:#0b1220;--card:#131c2e;--tinta:#e8eef7;--suave:#9aa9bd;--azul:#0f2d63;--acento:#6aa6ff;--verde:#38c793;--linha:#22304a;--amar:#f0a54a;--verm:#ff7a59;
+--vfundo:#10302a;--afundo:#3a2a10;--rfundo:#3a1b16;--cfundo:#1a2438}}
+*{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--tinta);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--azul);color:#fff;padding:20px 16px}header h1{margin:0;font-size:22px}header p{margin:6px 0 0;opacity:.85;overflow-wrap:anywhere}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.placar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.placar div{background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:10px;text-align:center}.placar b{display:block;font-size:24px}
+.placar .c b{color:var(--verde)}.placar .a b{color:var(--amar)}.placar .n b{color:var(--verm)}.placar span{font-size:12px;color:var(--suave)}
+.abas{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}.abas button{border:1px solid var(--linha);background:var(--card);color:var(--tinta);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer}
+.abas button.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+details.premissas{background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:10px 14px;margin-bottom:14px;color:var(--suave);font-size:14px}
+details.premissas summary{font-weight:600;color:var(--tinta);cursor:pointer}details.premissas li{margin:3px 0}
+.edital{background:var(--card);border:1px solid var(--linha);border-left:5px solid var(--acento);border-radius:14px;padding:14px;margin:18px 0 12px}
+.ed-topo{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}.ed-nome{font-weight:700;font-size:17px}.ed-org{color:var(--suave);font-size:13px}
+.tag{border-radius:999px;padding:4px 10px;font-weight:600;font-size:13px}.tag.aberto{background:var(--vfundo);color:var(--verde)}.tag.aguarda{background:var(--afundo);color:var(--amar)}
+.ed-resumo{margin:8px 0;font-weight:600}
+.linha{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+.linha li{background:var(--fundo);border-radius:10px;padding:8px 10px;counter-increment:passo}.linha b{display:block}.linha span{display:block;color:var(--acento);font-weight:600}
+.linha small{display:block;color:var(--suave);font-size:12.5px;margin-top:2px}
+.ed-info{font-size:13.5px;color:var(--suave)}.ed-info b{color:var(--tinta)}.ed-links{margin-top:8px;font-size:14px}.ed-links a{color:var(--acento)}
+.grade{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.card{background:var(--card);border:1px solid var(--linha);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.card.seguindo{outline:3px solid var(--acento)}
+.foto{position:relative;aspect-ratio:4/3;background:#dfe5ee}.foto img{width:100%;height:100%;object-fit:cover;display:block}.foto.sem{aspect-ratio:auto;height:56px}
+.semfoto{display:grid;place-items:center;height:100%;color:var(--suave)}
+.desc{position:absolute;left:10px;top:10px;background:rgba(7,32,74,.85);color:#fff;font-weight:600;font-size:13px;padding:4px 10px;border-radius:999px}
+.novo{position:absolute;right:10px;top:10px;background:var(--acento);color:#fff;font-weight:700;padding:4px 10px;border-radius:999px}
+.corpo{padding:14px;display:flex;flex-direction:column;gap:10px}h2{margin:0;font-size:16px}
+.veredito{border-radius:12px;padding:10px 12px}.veredito .vt{font-weight:800;font-size:18px}.veredito .vs{font-size:14px;margin-top:2px}
+.veredito.compensa{background:var(--vfundo);color:var(--verde)}.veredito.apertado{background:var(--afundo);color:var(--amar)}
+.veredito.nao{background:var(--rfundo);color:var(--verm)}.veredito.conferir{background:var(--cfundo);color:var(--suave)}.veredito .vs b{font-size:16px}
+.qtd{color:var(--suave)}.qtd b{color:var(--tinta);font-size:17px}.pj{color:var(--amar);font-weight:600}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kv{background:var(--fundo);border-radius:10px;padding:8px}
+.kv span{display:block;font-size:11px;color:var(--suave);text-transform:uppercase;letter-spacing:.03em}.kv b{font-size:16px}.cinza{color:var(--suave)}
+h3{margin:4px 0 0;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--suave)}h3 small{text-transform:none;letter-spacing:0}
+.lojas{display:flex;flex-direction:column;gap:6px}.loja{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;text-decoration:none;color:inherit;
+border:1px solid var(--linha);border-radius:10px;padding:8px 10px}.loja span{font-weight:600}.loja small{grid-column:1;color:var(--suave)}
+.loja b{grid-row:1/3;grid-column:2;align-self:center;font-size:16px;color:var(--verde)}
+.vazio{color:var(--suave);font-style:italic}
+.conta{border:2px solid var(--linha);border-radius:12px;padding:10px}.conta .tit{font-weight:700;margin-bottom:4px}
+.conta table{width:100%;border-collapse:collapse;font-size:14px}.conta td{padding:5px 0;border-bottom:1px solid var(--linha);vertical-align:top}
+.conta td:last-child{text-align:right;white-space:nowrap;font-weight:600;padding-left:8px}.conta td small{display:block;color:var(--suave);font-size:12px;font-weight:400}
+.conta tr.total td{border-bottom:0;font-size:16px;font-weight:800}.conta tr.total.pos td:last-child{color:var(--verde)}.conta tr.total.neg td:last-child{color:var(--verm)}
+.conta .obs{font-size:12.5px;color:var(--amar);margin-top:6px}
+table.itens{font-size:13px;margin-top:6px}table.itens th{color:var(--suave);font-weight:600;font-size:11px;text-transform:uppercase;text-align:left}
+table.itens td,table.itens th{padding:4px 4px;border-bottom:1px solid var(--linha)}table.itens td:nth-child(3),table.itens td:nth-child(4){text-align:right;white-space:nowrap}
+.motivo{font-size:13px;color:var(--suave);background:var(--fundo);border-radius:10px;padding:8px 10px}.motivo b{color:var(--tinta)}
+.acoes{display:grid;grid-template-columns:1fr auto;gap:8px}
+.botao{display:block;text-align:center;background:var(--azul);color:#fff;text-decoration:none;font-weight:600;padding:10px;border-radius:10px}
+.seguir{border:1px solid var(--acento);background:transparent;color:var(--acento);border-radius:10px;padding:0 12px;font:inherit;font-weight:600;cursor:pointer}
+.seguir.on{background:var(--acento);color:#fff}
+details{color:var(--suave)}summary{cursor:pointer}
+.rodape{font-size:12px;color:var(--suave);border-top:1px solid var(--linha);padding-top:8px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 32px;color:var(--suave);font-size:13px}footer a{color:var(--acento)}
+.nada{background:var(--card);border-radius:14px;padding:24px;text-align:center;color:var(--suave)}
+.oculto{display:none!important}
+@media (max-width:420px){.placar{grid-template-columns:repeat(2,minmax(0,1fr))}}</style></head><body>
+<header><h1>Radar de leilões</h1><p>Leilões da Receita do Brasil inteiro · eletrônico, celular, informática, ferramenta e equipamento ·
+lance mínimo até a metade da avaliação · atualizado 12/12 às 08:12 (de novo às 8h10 e às 18h10)</p></header>
+<div class="wrap">
+<div class="placar"><div class="c"><b>21</b><span>compensam</span></div><div class="a"><b>2</b><span>apertados</span></div>
+<div class="n"><b>3</b><span>não compensam</span></div><div><b>13</b><span>para conferir</span></div></div>
+<div class="abas"><button data-aba="compensa" class="on">Compensam</button><button data-aba="seguindo">Acompanhando (<span id="nseg">0</span>)</button>
+<button data-aba="conferir">Para conferir</button><button data-aba="todos">Todos (39)</button></div>
+<details class="premissas"><summary>Como a conta é feita</summary><ul>
+<li><b>Preço nas lojas:</b> para cada item do lote, o preço do meio entre 3 lojas do Buscapé (produto novo), vezes a quantidade.</li>
+<li><b>Revenda:</b> 75% do preço da loja, porque mercadoria de leilão não tem garantia nem nota de loja.</li>
+<li><b>Tarifa de venda:</b> 15% (comissão do Mercado Livre e afins).</li>
+<li><b>ICMS:</b> do estado onde a mercadoria está, cobrado na retirada e calculado por dentro. Alíquotas de 2026: AC 19%, AL 20,5%, AM 20%, AP 18%, BA 20,5%, CE 20%, DF 20%, ES 17%, GO 19%, MA 23%, MG 18%, MS 17%, MT 17%, PA 19%, PB 20%, PE 20,5%, PI 22,5%, PR 19,5%, RJ 22%, RN 20%, RO 19,5%, RR 20%, RS 17%, SC 17%, SE 19%, SP 18%, TO 20%. O edital pode trazer regra própria.</li>
+<li><b>Compensa:</b> quando sobra pelo menos 30% sobre o que se paga (lance + ICMS). O "lance até" é o maior lance que ainda deixa essa sobra.
+<b>Apertado:</b> só compensa perto do mínimo. <b>Conferir à mão:</b> o preço na internet não cobre o lote.</li>
+<li><b>Não entram na conta:</b> frete ou ida para buscar e o imposto da sua venda (depende do regime do CNPJ).</li>
+<li><b>Pessoa física</b> só pode arrematar para uso próprio. Para revender, arremate com o CNPJ.</li></ul></details>
+<div class="bloco"><section class="edital">
+ <div class="ed-topo"><div><div class="ed-nome">Leilão 0100100/000006/2026</div><div class="ed-org">SUPERINTENDÊNCIA REGIONAL DA RECEITA FEDERAL DO BRASIL DA 1ª REGIÃO FISCAL</div></div><span class="tag aberto">Aberto para proposta · fecha 14/12 às 21h (faltam 2 dias)</span></div>
+ <div class="ed-resumo">20 compensam · 2 apertados · 3 não compensam · 7 para conferir</div>
+ <ol class="linha">
+  <li><b>Mandar proposta</b><span>10/12 às 08h até 14/12 às 21h</span><small>Valor sigiloso, igual ou acima do mínimo. Sem proposta não entra na disputa.</small></li>
+  <li><b>Classificação</b><span>15/12 às 10h</span><small>Se só houver uma proposta no lote, ela ganha direto. Se houver mais, vão para a disputa a maior e as que estiverem até 10% abaixo dela (no mínimo 3).</small></li>
+  <li><b>Disputa ao vivo</b><span>15/12 às 10h30</span><small>Começa no valor da maior proposta. Cada lance sobe no mínimo R$ 100 (até R$ 4.999), R$ 300 (até R$ 49.999) ou R$ 500 (acima). Dura pelo menos 1 h e cada lote fecha numa hora sorteada, em até 15 min. Lance dado não se desfaz.</small></li>
+  <li><b>Pagar e retirar</b><span>Até o 1º dia útil após a adjudicação</span><small>Paga 100% do lance por DARF; o ICMS do estado é pago à parte na retirada. Quem não paga: multa de 20% da avaliação e suspensão.</small></li>
+ </ol>
+ <div class="ed-info"><b>Visitação para ver as mercadorias:</b> 07 a 11/12. Entra pelo e-CAC com conta gov.br prata ou ouro (empresa: pelo perfil do CNPJ). Neste leilão a pessoa física pode disputar até <b>3 lotes</b>.
+ <br><b>Contato da Receita:</b> Telefones: DRF/Campo Grande-MS 67 3318-7522 - ALF/Ponta Porã-MS (67) 3437-6980 - ALF/Corumbá-MS 67 99137-7402 - ALF/Mundo Novo-MS 67 4042-2025 E-mail: erleilaomercadorias.rf01@rfb.gov.br (65) 98170-0183 E demais previsto</div>
+ <div class="ed-links"><a href="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/pdf/2026/Edital_Completo_2026_100100_6.pdf" target="_blank" rel="noopener">Edital completo (PDF)</a> · <a href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026" target="_blank" rel="noopener">Leilão no site da Receita</a></div>
+</section><div class="grade"><article class="card" id="l0100100-000006-2026-159" data-chave="0100100/000006/2026:159" data-veredito="compensa">
+ <div class="foto sem"><div class="semfoto">sem foto no edital</div><span class="desc">67% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito compensa"><div class="vt">✅ Compensa</div><div class="vs">Dê lance até <b>R$ 92.384,79</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>ACCESS POINT P REDE S FIO UBIQUITI UAP AC PRO</h2>
+  <div class="qtd"><b>14 itens diferentes</b> (2604 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 46.380,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 139.140,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: access point rede fio ubiquiti uap ac)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/modem-e-roteador/access-point-1750-mbps-ubiquiti-uap-ac-pro-br" target="_blank" rel="noopener"><span>Amazon</span><small>Access Point Wireless Ubiquiti Uap-Ac Pro BR 2.4GHz / 5.0GHz</small><b>R$ 1.939,99</b></a><a class="loja" href="https://www.buscape.com.br/modem-e-roteador/access-point-ubiquiti-unifi-ap-ac-pro-dual-band-2-4-ghz-e-5-ghz-gigabit-uap-ac-pro" target="_blank" rel="noopener"><span>Oficina dos Bits</span><small>Access Point Ubiquiti UniFi® AP AC PRO - Dual Band 2.4 GHz e</small><b>R$ 2.132,09</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1371644227" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Access Point Ubiquiti UniFi UAP-Nano HD Indoor Teto AC 1733M</small><b>R$ 1.280,52</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>soma de todos os itens com preço</small></td><td>R$ 235.490,65</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 176.617,99</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 26.492,70</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 150.125,29</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 46.380,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 11.595,00</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>158,9% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 92.150,29</td></tr></table><div class="obs">5 de 14 itens ficaram fora da conta (sem preço na internet).</div><div class="obs">Lote de atacado (2604 peças): a conta supõe vender tudo, o que leva tempo e pede canal de venda grande.</div><details><summary>Preço de cada item</summary><table class="itens"><tr><th>Qtd</th><th>Item</th><th>Loja</th><th>Total</th></tr><tr><td>2</td><td>ACCESS POINT P REDE S FIO UBIQUITI UAP AC PRO</td><td>R$ 1.939,99</td><td>R$ 3.879,98</td></tr><tr><td>4</td><td>BALUN DE VIDEO P CFTV PAR DE CONECTOR DE VIDEO CX 01 - V28</td><td>R$ 93,29</td><td>R$ 373,16</td></tr><tr><td>1</td><td>CHAVE RELIFE RL-728 CX 01 - V28</td><td>R$ 42,61</td><td>R$ 42,61</td></tr><tr><td>1</td><td>KIT DE FERRAMENTAS UBIQUITI DE MONTAGEM PARA WIFI CX 06</td><td>R$ 139,80</td><td>R$ 139,80</td></tr><tr><td>5</td><td>PASTA PARA SOLDA AMTECH NC-559-ASM FLUXO DE SOLDA EM PASTA CX 01</td><td>R$ 62,37</td><td>R$ 311,82</td></tr><tr><td>250</td><td>PELICULA PROTETORA SUNSHINE SS-057 DE HIDROGEL CX1</td><td>R$ 43,85</td><td>R$ 10.962,50</td></tr><tr><td>22</td><td>CD DE JOGOS CX1</td><td>R$ 49,99</td><td>R$ 1.099,78</td></tr><tr><td>500</td><td>CARTAO DE MEMORIA SANDISK ULTRA MICRO SDXC, 128GB VL7</td><td>R$ 163,33</td><td>R$ 81.665,00</td></tr><tr><td>1800</td><td>CARTAO DE MEMORIA SANDISK ULTRA MICRO SDHC 32GB CX4</td><td>R$ 76,12</td><td>R$ 137.016,00</td></tr></table></details></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFANDEGA DA RFB EM PONTA PORA MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147800 - PONTA PORÃ.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/159" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:159">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 159</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-179" data-chave="0100100/000006/2026:179" data-veredito="compensa">
+ <div class="foto sem"><div class="semfoto">sem foto no edital</div><span class="desc">80% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito compensa"><div class="vt">✅ Compensa</div><div class="vs">Dê lance até <b>R$ 60.451,42</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>EQUIPAMENTO PARA RECORTE SILHOUETTE CAMEO 4</h2>
+  <div class="qtd"><b>24 itens diferentes</b> (884 peças) ·  · pessoa física pode</div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 30.110,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 150.551,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: equipamento recorte silhouette cameo 4)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/lead?oid=1280712422" target="_blank" rel="noopener"><span>Amazon</span><small>Equipamento para Recorte de Papeis Silhouette Cameo 5 Rosa F</small><b>R$ 2.849,00</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1284309712" target="_blank" rel="noopener"><span>Amazon</span><small>Equipamento para Recorte de Papeis Silhouette Cameo 5 Rosa F</small><b>R$ 2.849,00</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>soma de todos os itens com preço</small></td><td>R$ 154.091,86</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 115.568,89</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 17.335,33</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 98.233,56</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 30.110,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 7.527,50</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>161% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 60.596,06</td></tr></table><div class="obs">12 de 24 itens ficaram fora da conta (sem preço na internet).</div><div class="obs">Lote de atacado (884 peças): a conta supõe vender tudo, o que leva tempo e pede canal de venda grande.</div><details><summary>Preço de cada item</summary><table class="itens"><tr><th>Qtd</th><th>Item</th><th>Loja</th><th>Total</th></tr><tr><td>1</td><td>EQUIPAMENTO PARA RECORTE SILHOUETTE CAMEO 4</td><td>R$ 2.849,00</td><td>R$ 2.849,00</td></tr><tr><td>10</td><td>MODULO DE POTENCIA MODULO FIRE ONE IFMX 32Q -MODULO CAMPO 2 FIOS</td><td>R$ 1.999,00</td><td>R$ 19.990,00</td></tr><tr><td>4</td><td>SMARTWATCH (RELOG.INTLG.) XH ULTRA 2</td><td>R$ 273,11</td><td>R$ 1.092,44</td></tr><tr><td>4</td><td>SMARTWATCH (RELOG.INTLG.) GS9 MINI</td><td>R$ 249,78</td><td>R$ 999,12</td></tr><tr><td>200</td><td>SMARTWATCH (RELOG.INTLG.) KW390 MAX</td><td>R$ 271,52</td><td>R$ 54.304,00</td></tr><tr><td>1</td><td>MEMORIA 4GB 2X2 SERVER RAN</td><td>R$ 214,01</td><td>R$ 214,01</td></tr><tr><td>4</td><td>MEMORIA 32GB PC4 25600R 2RX4</td><td>R$ 2.964,78</td><td>R$ 11.859,12</td></tr><tr><td>9</td><td>MEMORIA 16GB 2RX8 PC4 3200AA RE-2-12</td><td>R$ 2.548,75</td><td>R$ 22.938,75</td></tr><tr><td>20</td><td>MEMORIA 32GB 4RX4 PC4-2133P</td><td>R$ 1.889,03</td><td>R$ 37.780,50</td></tr><tr><td>12</td><td>MEMORIA 4GB 1RX8 PC4-2133P RD0-10</td><td>R$ 77,58</td><td>R$ 930,90</td></tr><tr><td>1</td><td>CABO SAS TK2VY</td><td>R$ 378,00</td><td>R$ 378,00</td></tr><tr><td>2</td><td>CABO SAS 74Y9030</td><td>R$ 378,00</td><td>R$ 756,01</td></tr></table></details></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> DEMAPWEB/ALF AIB-DF<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 117600 - AEROPORTO INTERNACIONAL DE BRASÍLIA.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/179" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:179">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 179</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-183" data-chave="0100100/000006/2026:183" data-veredito="compensa">
+ <div class="foto sem"><div class="semfoto">sem foto no edital</div><span class="desc">80% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito compensa"><div class="vt">✅ Compensa</div><div class="vs">Dê lance até <b>R$ 35.103,86</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>CONTROLE DE VIDEO GAME SEM FIO DOUBLESHOCK 4 PS4 - WIRELESS CONTROLLER</h2>
+  <div class="qtd"><b>18 itens diferentes</b> (753 peças) ·  · pessoa física pode</div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 9.160,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 45.800,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: controle video game sem fio doubleshock 4)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/lead?oid=1511680764" target="_blank" rel="noopener"><span>KaBuM!</span><small>Controle Joystick Ps4 Doubleshock, Sem Fio, Playstation 4</small><b>R$ 124,86</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1487610349" target="_blank" rel="noopener"><span>Webcontinental</span><small>Controle Sem Fio Playstation 4 PS4 Doubleshock - Preto</small><b>R$ 71,01</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1400287675" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Controle PS 4 joystick sem fio Play 4 DoubleShock 4 Preto - </small><b>R$ 131,01</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>soma de todos os itens com preço</small></td><td>R$ 89.480,43</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 67.110,32</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 10.066,55</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 57.043,77</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 9.160,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 2.290,00</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>398,2% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 45.593,77</td></tr></table><div class="obs">6 de 18 itens ficaram fora da conta (sem preço na internet).</div><div class="obs">Lote de atacado (753 peças): a conta supõe vender tudo, o que leva tempo e pede canal de venda grande.</div><details><summary>Preço de cada item</summary><table class="itens"><tr><th>Qtd</th><th>Item</th><th>Loja</th><th>Total</th></tr><tr><td>64</td><td>CONTROLE DE VIDEO GAME SEM FIO DOUBLESHOCK 4 PS4 - WIRELESS CONTROLLER</td><td>R$ 124,86</td><td>R$ 7.991,04</td></tr><tr><td>78</td><td>CONTROLE DE VIDEO GAME SEM FIO LORDTEC LT-C1019 MOD. PS4-5BY</td><td>R$ 243,50</td><td>R$ 18.992,61</td></tr><tr><td>136</td><td>CONTROLE DE VIDEO GAME SEM FIO COMPATIVEL VIDEO GAME PS3 ALTOMEX - ALT</td><td>R$ 133,66</td><td>R$ 18.177,08</td></tr><tr><td>74</td><td>CONTROLE DE VIDEO GAME LEON GTS COM FIO PARA VIDEO KD-801</td><td>R$ 133,66</td><td>R$ 9.890,47</td></tr><tr><td>96</td><td>CONTROLE DE VIDEO GAME LEON GTS COM FIO PARA VIDEO - USB GAME PAD</td><td>R$ 133,66</td><td>R$ 12.830,88</td></tr><tr><td>59</td><td>CONTROLE DE VIDEO GAME GAMER USB COM FIO - 2 SHOCKS JOYSTICK</td><td>R$ 133,66</td><td>R$ 7.885,65</td></tr><tr><td>18</td><td>CONTROLE DE CELULAR SEM FIO PARA SMARTPHONE ALTOMEX AT-9099</td><td>R$ 176,27</td><td>R$ 3.172,86</td></tr><tr><td>38</td><td>VIDEO GAME GAME STICK 4K RETRO COM 2 CONTROLES SEM FIO</td><td>R$ 172,50</td><td>R$ 6.555,00</td></tr><tr><td>6</td><td>VIDEO GAME GAME STICK X2 2.4G COM 58.000 JOGOS - 2 CONTROLES SEM FIO</td><td>R$ 249,90</td><td>R$ 1.499,40</td></tr><tr><td>8</td><td>VIDEO GAME GAME STICK 4K LITE ULTRA HD COM 2 CONTROLES SEM FIO</td><td>R$ 179,10</td><td>R$ 1.432,80</td></tr><tr><td>1</td><td>IMPRESSORA TERMICA MINI NAO FISCAL 80MM USB - MOD. VT-8360</td><td>R$ 483,74</td><td>R$ 483,74</td></tr><tr><td>2</td><td>IMPRESSORA TERMICA MINI NAO FISCAL 58MM USB - MOD. KAP-1002</td><td>R$ 284,45</td><td>R$ 568,90</td></tr></table></details></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> DEMAPWEB/ALF AIB-DF<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 117600 - AEROPORTO INTERNACIONAL DE BRASÍLIA.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/183" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:183">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 183</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-157" data-chave="0100100/000006/2026:157" data-veredito="compensa">
+ <div class="foto sem"><div class="semfoto">sem foto no edital</div><span class="desc">67% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito compensa"><div class="vt">✅ Compensa</div><div class="vs">Dê lance até <b>R$ 40.236,18</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>SSD (SOLID STATE DRIVE) KINGSTON 480GB</h2>
+  <div class="qtd"><b>12 itens diferentes</b> (622 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 30.450,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 91.360,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: ssd solid state drive kingston 480gb)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/lead?oid=1372654854" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>SSD sólido 480GB A400 - Kingston, 480GB</small><b>R$ 459,08</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1372249791" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>SSD sólido 480GB A400 - Kingston, 480GB</small><b>R$ 482,03</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1374152077" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Disco sólido ssd  480GB A400 - Kingston, 480GB</small><b>R$ 459,08</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>soma de todos os itens com preço</small></td><td>R$ 102.562,81</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 76.922,10</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 11.538,32</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 65.383,79</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 30.450,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 7.612,50</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>71,8% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 27.321,29</td></tr></table><div class="obs">5 de 12 itens ficaram fora da conta (sem preço na internet).</div><div class="obs">Lote de atacado (622 peças): a conta supõe vender tudo, o que leva tempo e pede canal de venda grande.</div><details><summary>Preço de cada item</summary><table class="itens"><tr><th>Qtd</th><th>Item</th><th>Loja</th><th>Total</th></tr><tr><td>2</td><td>SSD (SOLID STATE DRIVE) KINGSTON 480GB</td><td>R$ 459,08</td><td>R$ 918,16</td></tr><tr><td>14</td><td>SSD (SOLID STATE DRIVE) UP GAMER 256GB CX 01</td><td>R$ 2.816,13</td><td>R$ 39.425,82</td></tr><tr><td>15</td><td>SSD (SOLID STATE DRIVE) UP GAMER 240GB CX 01</td><td>R$ 340,46</td><td>R$ 5.106,90</td></tr><tr><td>3</td><td>SSD (SOLID STATE DRIVE) SANDISK PLUS 1TB CX 01</td><td>R$ 340,46</td><td>R$ 1.021,38</td></tr><tr><td>10</td><td>SSD (SOLID STATE DRIVE) UP GAMER 120GB CX 01</td><td>R$ 475,44</td><td>R$ 4.754,35</td></tr><tr><td>30</td><td>SSD (SOLID STATE DRIVE) CRUCIAL SATA BX500 240GB 2.5 CX 10</td><td>R$ 520,22</td><td>R$ 15.606,60</td></tr><tr><td>9</td><td>APPLE MAC MINI MU9D3LL A 256GB MU9D3LL A CX 11</td><td>R$ 3.969,95</td><td>R$ 35.729,60</td></tr></table></details></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFANDEGA DA RFB EM PONTA PORA MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147800 - PONTA PORÃ.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/157" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:157">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 157</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-233" data-chave="0100100/000006/2026:233" data-veredito="compensa">
+ <div class="foto"><img src="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/images/2026/100100/6/foto_pq_100100_2026_6_233_557676_d1ab3872a475794b0e09a0deb272307e.jpg" alt="" loading="lazy"><span class="desc">67% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito compensa"><div class="vt">✅ Compensa</div><div class="vs">Dê lance até <b>R$ 19.011,98</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>PATINETE ELETRICO FOSTON S09 S N: CD36V300W25032791</h2>
+  <div class="qtd"><b>14 itens diferentes</b> (14 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 6.000,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 18.000,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: patinete eletrico foston s09)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/patinete/patinete-eletrico-foston-s09-pro-com-painel-digital" target="_blank" rel="noopener"><span>Webcontinental</span><small>Patinete Elétrico Foston S09 Pro com Painel Digital</small><b>R$ 4.675,90</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1563780641" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Patinete Elétrico Foston S09 Pró Com Aplicativo Bateria 10.4</small><b>R$ 3.499,00</b></a><a class="loja" href="https://www.buscape.com.br/patinete/patinete-eletrico-e-scooter-foston-fs-s09-10400mah-n-08" target="_blank" rel="noopener"><span>Webcontinental</span><small>Patinete Elétrico E-Scooter Foston Fs S09 10400Mah Nº 08</small><b>R$ 2.974,91</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>soma de todos os itens com preço</small></td><td>R$ 48.461,91</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 36.346,43</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 5.451,96</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 30.894,47</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 6.000,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 1.500,00</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>311,9% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 23.394,47</td></tr></table><details><summary>Preço de cada item</summary><table class="itens"><tr><th>Qtd</th><th>Item</th><th>Loja</th><th>Total</th></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 S N: CD36V300W25032791</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25010718</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO GHIS E-SCOOTER 8,5</td><td>R$ 2.974,91</td><td>R$ 2.974,91</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25031948</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25030458</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 S N: CD36V300W25024501</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 S N: CD36V300W25031927</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W24120100</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25023266</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25023393</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25021123</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25020067</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25023658</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25021147</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr></table></details></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFÂNDEGA DA RECEITA FEDERAL DO BRASIL EM MUNDO NOVO/MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147700 - MUNDO NOVO.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/233" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:233">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 233</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-237" data-chave="0100100/000006/2026:237" data-veredito="compensa">
+ <div class="foto"><img src="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/images/2026/100100/6/foto_pq_100100_2026_6_237_557710_81540e4103ed66f4c0f57e4d71c571a1.jpg" alt="" loading="lazy"><span class="desc">66% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito compensa"><div class="vt">✅ Compensa</div><div class="vs">Dê lance até <b>R$ 14.482,72</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>PATINETE ELETRICO INTERBRAS S N HUIYOU250623</h2>
+  <div class="qtd"><b>11 itens diferentes</b> (11 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 5.000,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 14.500,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: patinete eletrico interbras)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/patinete/patinete-eletrico-foston-s09-pro-com-painel-digital" target="_blank" rel="noopener"><span>Webcontinental</span><small>Patinete Elétrico Foston S09 Pro com Painel Digital</small><b>R$ 4.675,90</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1570671938" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Patinete Elétrico Infantil - Rosa - UNITOYS</small><b>R$ 2.065,90</b></a><a class="loja" href="https://www.buscape.com.br/patinete/patinete-eletrico-e-scooter-foston-fs-s09-10400mah-n-01" target="_blank" rel="noopener"><span>Webcontinental</span><small>Patinete Elétrico E-Scooter Foston Fs S09 10400Mah Nº 01</small><b>R$ 2.974,91</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>soma de todos os itens com preço</small></td><td>R$ 36.916,73</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 27.687,55</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 4.153,13</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 23.534,42</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 5.000,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 1.250,00</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>276,6% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 17.284,42</td></tr></table><details><summary>Preço de cada item</summary><table class="itens"><tr><th>Qtd</th><th>Item</th><th>Loja</th><th>Total</th></tr><tr><td>1</td><td>PATINETE ELETRICO INTERBRAS S N HUIYOU250623</td><td>R$ 2.974,91</td><td>R$ 2.974,91</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25024296</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 S N CD36V300W25041893</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO XIAOMI S N: EAZE02001007002025032524</td><td>R$ 2.974,91</td><td>R$ 2.974,91</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25040191</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25040162</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25023458</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25033479</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25040163</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25023436</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO GHIS S N: HUIYOU20250607</td><td>R$ 2.974,91</td><td>R$ 2.974,91</td></tr></table></details></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFÂNDEGA DA RECEITA FEDERAL DO BRASIL EM MUNDO NOVO/MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147700 - MUNDO NOVO.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/237" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:237">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 237</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-245" data-chave="0100100/000006/2026:245" data-veredito="compensa">
+ <div class="foto"><img src="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/images/2026/100100/6/foto_pq_100100_2026_6_245_557743_1c50be60f215f96adeb649fab030346e.jpg" alt="" loading="lazy"><span class="desc">60% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito compensa"><div class="vt">✅ Compensa</div><div class="vs">Dê lance até <b>R$ 23.654,31</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57873;DUAA8F5QP08132</h2>
+  <div class="qtd"><b>19 itens diferentes</b> (19 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 17.000,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 42.000,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: aspirador po xiaomi robot vacuum x20 pro)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/aspirador-po-agua/aspirador-de-po-robo-xiaomi-robot-vacuum-x20-max" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Aspirador de Pó Robô Xiaomi Robot Vacuum X20 Max</small><b>R$ 5.440,50</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1578220320" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Robot Vacuum X20 Pro Xiaomi Aspirador Robô 7000Pa Branco</small><b>R$ 4.299,91</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1578220409" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Robot Vacuum X20 Pro Xiaomi Aspirador Robô 7000Pa Branco</small><b>R$ 3.856,41</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>soma de todos os itens com preço</small></td><td>R$ 60.295,31</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 45.221,48</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 6.783,22</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 38.438,26</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 17.000,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 4.250,00</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>80,9% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 17.188,26</td></tr></table><div class="obs">4 de 19 itens ficaram fora da conta (sem preço na internet).</div><details><summary>Preço de cada item</summary><table class="itens"><tr><th>Qtd</th><th>Item</th><th>Loja</th><th>Total</th></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57873;DUAA8F5QP08132</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57873;DUAA8F5R705555</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57873;DUAA8F5QM11267</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57873;DUAA8F5QP09005</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57873;DUAA8F5R705230</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57873;DUAA8F5QN05783</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57873;DUAA8F5QN06017</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57873;DUAA8F5QN05962</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57873;DUAA8F5QN05651</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57869;DUAA8F5PR00887</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACCUM S20 S N 57053;B2AE7F5SH00592</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54785;DUAA8F5SS02882</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 MAX S N: 59069;DUAA8F5SV00044</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57873;DUAA8F5SA00779</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N 57873DUAA8F5R705383</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr></table></details></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFÂNDEGA DA RECEITA FEDERAL DO BRASIL EM MUNDO NOVO/MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147700 - MUNDO NOVO.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/245" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:245">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 245</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-180" data-chave="0100100/000006/2026:180" data-veredito="compensa">
+ <div class="foto sem"><div class="semfoto">sem foto no edital</div><span class="desc">80% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito compensa"><div class="vt">✅ Compensa</div><div class="vs">Dê lance até <b>R$ 17.017,03</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S10</h2>
+  <div class="qtd"><b>14 itens diferentes</b> (15 peças) ·  · pessoa física pode</div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 8.580,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 42.000,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: aspirador po xiaomi robot vacuum s10)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/lead?oid=1579847383" target="_blank" rel="noopener"><span>KaBuM!</span><small>Robô Aspirador De Pó Xiaomi Robot Vacuum S10+, 55w, Recarreg</small><b>R$ 2.950,00</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1577707078" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Xiaomi Robo Aspirador S10+ Branco Bivolt, Bivolt</small><b>R$ 2.374,05</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>soma de todos os itens com preço</small></td><td>R$ 43.376,74</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 32.532,55</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 4.879,88</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 27.652,67</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 8.580,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 2.145,00</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>157,8% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 16.927,67</td></tr></table><div class="obs">1 de 14 itens ficaram fora da conta (sem preço na internet).</div><details><summary>Preço de cada item</summary><table class="itens"><tr><th>Qtd</th><th>Item</th><th>Loja</th><th>Total</th></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S10</td><td>R$ 2.662,03</td><td>R$ 2.662,03</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PLUS</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S10</td><td>R$ 2.662,03</td><td>R$ 2.662,03</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X10</td><td>R$ 3.371,32</td><td>R$ 3.371,32</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PLUS</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S10</td><td>R$ 2.662,03</td><td>R$ 2.662,03</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S10</td><td>R$ 2.662,03</td><td>R$ 2.662,03</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PLUS</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>2</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X10</td><td>R$ 3.371,32</td><td>R$ 6.742,64</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X10</td><td>R$ 3.371,32</td><td>R$ 3.371,32</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM-MOP P</td><td>R$ 2.183,60</td><td>R$ 2.183,60</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S10</td><td>R$ 2.662,03</td><td>R$ 2.662,03</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM E10</td><td>R$ 1.498,00</td><td>R$ 1.498,00</td></tr></table></details></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> DEMAPWEB/ALF AIB-DF<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 117600 - AEROPORTO INTERNACIONAL DE BRASÍLIA.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/180" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:180">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 180</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-232" data-chave="0100100/000006/2026:232" data-veredito="compensa">
+ <div class="foto"><img src="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/images/2026/100100/6/foto_pq_100100_2026_6_232_557668_8e532af8278e50fe06746e1f4250dbac.jpg" alt="" loading="lazy"><span class="desc">62% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito compensa"><div class="vt">✅ Compensa</div><div class="vs">Dê lance até <b>R$ 13.726,85</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>PATINETE ELETRICO FOSTON S09 PRO</h2>
+  <div class="qtd"><b>10 itens diferentes</b> (10 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 5.000,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 13.000,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: patinete eletrico foston s09 pro)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/patinete/patinete-eletrico-foston-s09-pro-com-painel-digital" target="_blank" rel="noopener"><span>Webcontinental</span><small>Patinete Elétrico Foston S09 Pro com Painel Digital</small><b>R$ 4.675,90</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1563780641" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Patinete Elétrico Foston S09 Pró Com Aplicativo Bateria 10.4</small><b>R$ 3.499,00</b></a><a class="loja" href="https://www.buscape.com.br/patinete/patinete-eletrico-e-scooter-foston-fs-s09-10400mah-n-08" target="_blank" rel="noopener"><span>Webcontinental</span><small>Patinete Elétrico E-Scooter Foston Fs S09 10400Mah Nº 08</small><b>R$ 2.974,91</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>soma de todos os itens com preço</small></td><td>R$ 34.990,00</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 26.242,50</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 3.936,38</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 22.306,12</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 5.000,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 1.250,00</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>256,9% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 16.056,12</td></tr></table><details><summary>Preço de cada item</summary><table class="itens"><tr><th>Qtd</th><th>Item</th><th>Loja</th><th>Total</th></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 S N CD36V300W25032503</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 S N CD36V300W25032427</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 S N CD36V300W25023842</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 S N CD36V300W25024073</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 S N CD36V300W25032916</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON X3 PRO (SEM NUMERO DE SERIE)</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr></table></details></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFÂNDEGA DA RECEITA FEDERAL DO BRASIL EM MUNDO NOVO/MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147700 - MUNDO NOVO.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/232" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:232">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 232</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-236" data-chave="0100100/000006/2026:236" data-veredito="compensa">
+ <div class="foto"><img src="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/images/2026/100100/6/foto_pq_100100_2026_6_236_557704_d4335b2052578e19fbf7f4e0dfd2cf98.jpg" alt="" loading="lazy"><span class="desc">62% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito compensa"><div class="vt">✅ Compensa</div><div class="vs">Dê lance até <b>R$ 13.726,85</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25035827</h2>
+  <div class="qtd"><b>10 itens diferentes</b> (10 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 5.000,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 13.000,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: patinete eletrico foston s09 pro)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/patinete/patinete-eletrico-foston-s09-pro-com-painel-digital" target="_blank" rel="noopener"><span>Webcontinental</span><small>Patinete Elétrico Foston S09 Pro com Painel Digital</small><b>R$ 4.675,90</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1563780641" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Patinete Elétrico Foston S09 Pró Com Aplicativo Bateria 10.4</small><b>R$ 3.499,00</b></a><a class="loja" href="https://www.buscape.com.br/patinete/patinete-eletrico-e-scooter-foston-fs-s09-10400mah-n-08" target="_blank" rel="noopener"><span>Webcontinental</span><small>Patinete Elétrico E-Scooter Foston Fs S09 10400Mah Nº 08</small><b>R$ 2.974,91</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>soma de todos os itens com preço</small></td><td>R$ 34.990,00</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 26.242,50</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 3.936,38</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 22.306,12</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 5.000,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 1.250,00</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>256,9% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 16.056,12</td></tr></table><details><summary>Preço de cada item</summary><table class="itens"><tr><th>Qtd</th><th>Item</th><th>Loja</th><th>Total</th></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25035827</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO CD36V300W25033312</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25035817</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25036065</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25033892</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25033791</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25033674</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25023390</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25021756</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25024238</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr></table></details></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFÂNDEGA DA RECEITA FEDERAL DO BRASIL EM MUNDO NOVO/MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147700 - MUNDO NOVO.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/236" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:236">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 236</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-234" data-chave="0100100/000006/2026:234" data-veredito="compensa">
+ <div class="foto"><img src="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/images/2026/100100/6/foto_pq_100100_2026_6_234_557686_659bb575864d1b31196dd78d8a9c29c4.jpg" alt="" loading="lazy"><span class="desc">62% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito compensa"><div class="vt">✅ Compensa</div><div class="vs">Dê lance até <b>R$ 13.521,24</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25040627</h2>
+  <div class="qtd"><b>10 itens diferentes</b> (10 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 5.000,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 13.000,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: patinete eletrico foston s09 pro)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/patinete/patinete-eletrico-foston-s09-pro-com-painel-digital" target="_blank" rel="noopener"><span>Webcontinental</span><small>Patinete Elétrico Foston S09 Pro com Painel Digital</small><b>R$ 4.675,90</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1563780641" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Patinete Elétrico Foston S09 Pró Com Aplicativo Bateria 10.4</small><b>R$ 3.499,00</b></a><a class="loja" href="https://www.buscape.com.br/patinete/patinete-eletrico-e-scooter-foston-fs-s09-10400mah-n-08" target="_blank" rel="noopener"><span>Webcontinental</span><small>Patinete Elétrico E-Scooter Foston Fs S09 10400Mah Nº 08</small><b>R$ 2.974,91</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>soma de todos os itens com preço</small></td><td>R$ 34.465,91</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 25.849,43</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 3.877,41</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 21.972,02</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 5.000,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 1.250,00</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>251,6% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 15.722,02</td></tr></table><details><summary>Preço de cada item</summary><table class="itens"><tr><th>Qtd</th><th>Item</th><th>Loja</th><th>Total</th></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25040627</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25023260</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 S N: CD36V300W25032947</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 S N: CD36V300W25034503</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25020810</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25011257</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25024630</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25010913</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 S N: CD36V300W25042335</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO XIAOMI ELECTRIC SCOOTER 5 S N 60562;CSALQM5QE00123</td><td>R$ 2.974,91</td><td>R$ 2.974,91</td></tr></table></details></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFÂNDEGA DA RECEITA FEDERAL DO BRASIL EM MUNDO NOVO/MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147700 - MUNDO NOVO.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/234" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:234">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 234</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-240" data-chave="0100100/000006/2026:240" data-veredito="compensa">
+ <div class="foto"><img src="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/images/2026/100100/6/foto_pq_100100_2026_6_240_557731_31cf6b648d5339f93c0ef94892748968.jpg" alt="" loading="lazy"><span class="desc">60% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito compensa"><div class="vt">✅ Compensa</div><div class="vs">Dê lance até <b>R$ 18.401,04</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X10 S N: 40198;BFACWF4SX55720</h2>
+  <div class="qtd"><b>14 itens diferentes</b> (14 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 12.000,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 30.000,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: aspirador po xiaomi robot vacuum x10)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/lead?oid=1581587796" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Robô Aspirador de Pó Xiaomi Mi Robot Vacuum X10 Branco, 220V</small><b>R$ 3.333,44</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1581582703" target="_blank" rel="noopener"><span>KaBuM!</span><small>Robô Aspirador De Pó Xiaomi Mi Robot Vacuum X10, 46w, Recarr</small><b>R$ 3.409,20</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>soma de todos os itens com preço</small></td><td>R$ 46.904,62</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 35.178,46</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 5.276,77</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 29.901,70</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 12.000,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 3.000,00</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>99,3% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 14.901,70</td></tr></table><details><summary>Preço de cada item</summary><table class="itens"><tr><th>Qtd</th><th>Item</th><th>Loja</th><th>Total</th></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X10 S N: 40198;BFACWF4SX55720</td><td>R$ 3.371,32</td><td>R$ 3.371,32</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X10 S N: 40198;BFACWF4SY50196</td><td>R$ 3.371,32</td><td>R$ 3.371,32</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X10 S N: 40198;BFACWF4SX55375</td><td>R$ 3.371,32</td><td>R$ 3.371,32</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N: 57054;B2AE7F5PS03952</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N: 57054;B2AE7F5PS04281</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N: 57054;B2AE7F5PS04534</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N: 57054;B2AE7F5PS02122</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54784;DUAA8F5QW21395</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PLUS S N: 54407;BFACWF5PR54461</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57869;DUAA8F5PR01235</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57873;DUAA8F5R705013</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57873;DUAA8F5R705283</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57869;DUAA8F5SY02670</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57873;DUAA8F5QS05565</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr></table></details></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFÂNDEGA DA RECEITA FEDERAL DO BRASIL EM MUNDO NOVO/MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147700 - MUNDO NOVO.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/240" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:240">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 240</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-231" data-chave="0100100/000006/2026:231" data-veredito="compensa">
+ <div class="foto"><img src="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/images/2026/100100/6/foto_pq_100100_2026_6_231_557656_cd81d60b9124f4b4ddf3491989ae6140.jpg" alt="" loading="lazy"><span class="desc">62% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito compensa"><div class="vt">✅ Compensa</div><div class="vs">Dê lance até <b>R$ 12.354,16</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>PATINETE ELETRICO FOSTON S09 PRO</h2>
+  <div class="qtd"><b>7 itens diferentes</b> (10 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 5.000,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 13.000,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: patinete eletrico foston s09 pro)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/patinete/patinete-eletrico-foston-s09-pro-com-painel-digital" target="_blank" rel="noopener"><span>Webcontinental</span><small>Patinete Elétrico Foston S09 Pro com Painel Digital</small><b>R$ 4.675,90</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1563780641" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Patinete Elétrico Foston S09 Pró Com Aplicativo Bateria 10.4</small><b>R$ 3.499,00</b></a><a class="loja" href="https://www.buscape.com.br/patinete/patinete-eletrico-e-scooter-foston-fs-s09-10400mah-n-08" target="_blank" rel="noopener"><span>Webcontinental</span><small>Patinete Elétrico E-Scooter Foston Fs S09 10400Mah Nº 08</small><b>R$ 2.974,91</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>soma de todos os itens com preço</small></td><td>R$ 31.491,00</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 23.618,25</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 3.542,74</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 20.075,51</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 5.000,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 1.250,00</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>221,2% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 13.825,51</td></tr></table><div class="obs">1 de 7 itens ficaram fora da conta (sem preço na internet).</div><details><summary>Preço de cada item</summary><table class="itens"><tr><th>Qtd</th><th>Item</th><th>Loja</th><th>Total</th></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>4</td><td>PATINETE ELETRICO HYE S09X</td><td>R$ 3.499,00</td><td>R$ 13.996,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON X3 PRO</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr></table></details></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFÂNDEGA DA RECEITA FEDERAL DO BRASIL EM MUNDO NOVO/MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147700 - MUNDO NOVO.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/231" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:231">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 231</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-235" data-chave="0100100/000006/2026:235" data-veredito="compensa">
+ <div class="foto"><img src="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/images/2026/100100/6/foto_pq_100100_2026_6_235_557694_4db5ba783c161618abc9300fc6d10857.jpg" alt="" loading="lazy"><span class="desc">62% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito compensa"><div class="vt">✅ Compensa</div><div class="vs">Dê lance até <b>R$ 12.148,56</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>PATINETE ELETRICO FOSTON S09 S N: CD36V300W25022214</h2>
+  <div class="qtd"><b>10 itens diferentes</b> (10 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 5.000,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 13.000,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: patinete eletrico foston s09)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/patinete/patinete-eletrico-foston-s09-pro-com-painel-digital" target="_blank" rel="noopener"><span>Webcontinental</span><small>Patinete Elétrico Foston S09 Pro com Painel Digital</small><b>R$ 4.675,90</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1563780641" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Patinete Elétrico Foston S09 Pró Com Aplicativo Bateria 10.4</small><b>R$ 3.499,00</b></a><a class="loja" href="https://www.buscape.com.br/patinete/patinete-eletrico-e-scooter-foston-fs-s09-10400mah-n-08" target="_blank" rel="noopener"><span>Webcontinental</span><small>Patinete Elétrico E-Scooter Foston Fs S09 10400Mah Nº 08</small><b>R$ 2.974,91</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>soma de todos os itens com preço</small></td><td>R$ 30.966,91</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 23.225,18</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 3.483,78</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 19.741,41</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 5.000,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 1.250,00</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>215,9% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 13.491,41</td></tr></table><div class="obs">1 de 10 itens ficaram fora da conta (sem preço na internet).</div><details><summary>Preço de cada item</summary><table class="itens"><tr><th>Qtd</th><th>Item</th><th>Loja</th><th>Total</th></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 S N: CD36V300W25022214</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 S N: CD36V300W25034532</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE FOSTON S09 PRO CD36V300W25010836</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO CD36V300W25031967</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25031272</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO GHIS HUIYOU250611</td><td>R$ 2.974,91</td><td>R$ 2.974,91</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 S N: CD36V300W25042979</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25035791</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 CD36V300W25041505</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr></table></details></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFÂNDEGA DA RECEITA FEDERAL DO BRASIL EM MUNDO NOVO/MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147700 - MUNDO NOVO.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/235" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:235">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 235</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-238" data-chave="0100100/000006/2026:238" data-veredito="compensa">
+ <div class="foto"><img src="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/images/2026/100100/6/foto_pq_100100_2026_6_238_557721_d2a982a587109575e60241eeba3d456c.jpg" alt="" loading="lazy"><span class="desc">62% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito compensa"><div class="vt">✅ Compensa</div><div class="vs">Dê lance até <b>R$ 9.876,04</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>PATINETE ELETRICO FOSTON FS-S09 PRO</h2>
+  <div class="qtd"><b>10 itens diferentes</b> (10 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 5.000,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 13.000,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: patinete eletrico foston fs-s09 pro)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/patinete/patinete-eletrico-e-scooter-foston-fs-s09-10400mah-n-08" target="_blank" rel="noopener"><span>Webcontinental</span><small>Patinete Elétrico E-Scooter Foston Fs S09 10400Mah Nº 08</small><b>R$ 2.974,91</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1570243092" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Patinete Elétrico E-Scooter Foston Fs S09 10400Mah Nº 06</small><b>R$ 2.974,92</b></a><a class="loja" href="https://www.buscape.com.br/patinete/patinete-eletrico-e-scooter-foston-fs-s09-10400mah-n-01" target="_blank" rel="noopener"><span>Webcontinental</span><small>Patinete Elétrico E-Scooter Foston Fs S09 10400Mah Nº 01</small><b>R$ 2.974,91</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>soma de todos os itens com preço</small></td><td>R$ 25.174,22</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 18.880,66</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 2.832,10</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 16.048,57</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 5.000,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 1.250,00</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>156,8% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 9.798,57</td></tr></table><details><summary>Preço de cada item</summary><table class="itens"><tr><th>Qtd</th><th>Item</th><th>Loja</th><th>Total</th></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON FS-S09 PRO</td><td>R$ 2.974,91</td><td>R$ 2.974,91</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 S N: CD36V300W25021605</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr><tr><td>1</td><td>PATINETE ELETRICO HYE HY-S10 S N CB36V2025073130H</td><td>R$ 163,38</td><td>R$ 163,38</td></tr><tr><td>1</td><td>PATINETE ELETRICO HYE HY-S10 S N CB36V2025073130H</td><td>R$ 163,38</td><td>R$ 163,38</td></tr><tr><td>1</td><td>PATINETE ELETRICO GHIS S N HUIYOU250611</td><td>R$ 2.974,91</td><td>R$ 2.974,91</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON FS-S09 PRO S N: CD36V300W25091960</td><td>R$ 2.974,91</td><td>R$ 2.974,91</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON FS-S09 PRO S N: CD36V300W25043944</td><td>R$ 2.974,91</td><td>R$ 2.974,91</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON FS-S09 PRO S N: CD36V300W25092871</td><td>R$ 2.974,91</td><td>R$ 2.974,91</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON FS-S09 PRO S N: CD36V300W25092906</td><td>R$ 2.974,91</td><td>R$ 2.974,91</td></tr><tr><td>1</td><td>PATINETE ELETRICO FOSTON S09 PRO S N: CD36U300W25090653</td><td>R$ 3.499,00</td><td>R$ 3.499,00</td></tr></table></details></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFÂNDEGA DA RECEITA FEDERAL DO BRASIL EM MUNDO NOVO/MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147700 - MUNDO NOVO.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/238" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:238">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 238</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-181" data-chave="0100100/000006/2026:181" data-veredito="compensa">
+ <div class="foto sem"><div class="semfoto">sem foto no edital</div><span class="desc">80% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito compensa"><div class="vt">✅ Compensa</div><div class="vs">Dê lance até <b>R$ 3.009,48</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X10 PLUS</h2>
+  <div class="qtd"><b>3 itens diferentes</b> (3 peças) ·  · pessoa física pode</div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 1.158,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 5.790,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: aspirador po xiaomi robot vacuum x10 plus)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/lead?oid=1581587796" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Robô Aspirador de Pó Xiaomi Mi Robot Vacuum X10 Branco, 220V</small><b>R$ 3.333,44</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1581582703" target="_blank" rel="noopener"><span>KaBuM!</span><small>Robô Aspirador De Pó Xiaomi Mi Robot Vacuum X10, 46w, Recarr</small><b>R$ 3.409,20</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>soma de todos os itens com preço</small></td><td>R$ 7.671,23</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 5.753,42</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 863,01</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 4.890,41</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 1.158,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 289,50</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>237,9% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 3.442,91</td></tr></table><div class="obs">1 de 3 itens ficaram fora da conta (sem preço na internet).</div><details><summary>Preço de cada item</summary><table class="itens"><tr><th>Qtd</th><th>Item</th><th>Loja</th><th>Total</th></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X10 PLUS</td><td>R$ 3.371,32</td><td>R$ 3.371,32</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PLUS</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr></table></details></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> DEMAPWEB/ALF AIB-DF<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 117600 - AEROPORTO INTERNACIONAL DE BRASÍLIA.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/181" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:181">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 181</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-226" data-chave="0100100/000006/2026:226" data-veredito="compensa">
+ <div class="foto"><img src="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/images/2026/100100/6/foto_pq_100100_2026_6_226_557597_944206a13017f44daa6c29e57353432d.jpg" alt="" loading="lazy"><span class="desc">81% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito compensa"><div class="vt">✅ Compensa</div><div class="vs">Dê lance até <b>R$ 1.686,89</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57869;DUAA8F5PR01871</h2>
+  <div class="qtd"><b>1 un</b> ·  · pessoa física pode</div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 500,00</b></div>
+   <div class="kv"><span>Por unidade</span><b>R$ 500,00</b></div>
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 2.700,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: aspirador po xiaomi robot vacuum x20 pro)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/aspirador-po-agua/aspirador-de-po-robo-xiaomi-robot-vacuum-x20-max" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Aspirador de Pó Robô Xiaomi Robot Vacuum X20 Max</small><b>R$ 5.440,50</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1578220320" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Robot Vacuum X20 Pro Xiaomi Aspirador Robô 7000Pa Branco</small><b>R$ 4.299,91</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1578220409" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Robot Vacuum X20 Pro Xiaomi Aspirador Robô 7000Pa Branco</small><b>R$ 3.856,41</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>R$ 4.299,91 × 1</small></td><td>R$ 4.299,91</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 3.224,93</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 483,74</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 2.741,19</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 500,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 125,00</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>338,6% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 2.116,19</td></tr></table></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFÂNDEGA DA RECEITA FEDERAL DO BRASIL EM MUNDO NOVO/MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147700 - MUNDO NOVO.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/226" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:226">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 226</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-225" data-chave="0100100/000006/2026:225" data-veredito="compensa">
+ <div class="foto"><img src="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/images/2026/100100/6/foto_pq_100100_2026_6_225_557596_3a1291cd6d7db2830da6f33b333d281c.jpg" alt="" loading="lazy"><span class="desc">77% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito compensa"><div class="vt">✅ Compensa</div><div class="vs">Dê lance até <b>R$ 1.686,89</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PLUS S N 54407;BFACWF5RJ50798</h2>
+  <div class="qtd"><b>1 un</b> ·  · pessoa física pode</div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 500,00</b></div>
+   <div class="kv"><span>Por unidade</span><b>R$ 500,00</b></div>
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 2.200,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: aspirador po xiaomi robot vacuum x20 plus)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/aspirador-po-agua/aspirador-de-po-robo-xiaomi-robot-vacuum-x20-max" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Aspirador de Pó Robô Xiaomi Robot Vacuum X20 Max</small><b>R$ 5.440,50</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1578220320" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Robot Vacuum X20 Pro Xiaomi Aspirador Robô 7000Pa Branco</small><b>R$ 4.299,91</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1578220409" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Robot Vacuum X20 Pro Xiaomi Aspirador Robô 7000Pa Branco</small><b>R$ 3.856,41</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>R$ 4.299,91 × 1</small></td><td>R$ 4.299,91</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 3.224,93</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 483,74</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 2.741,19</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 500,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 125,00</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>338,6% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 2.116,19</td></tr></table></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFÂNDEGA DA RECEITA FEDERAL DO BRASIL EM MUNDO NOVO/MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147700 - MUNDO NOVO.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/225" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:225">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 225</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-223" data-chave="0100100/000006/2026:223" data-veredito="compensa">
+ <div class="foto"><img src="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/images/2026/100100/6/foto_pq_100100_2026_6_223_557592_4b69625c437ae0fd9644eaa01c056dd2.jpg" alt="" loading="lazy"><span class="desc">62% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito compensa"><div class="vt">✅ Compensa</div><div class="vs">Dê lance até <b>R$ 1.372,68</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25023185</h2>
+  <div class="qtd"><b>1 un</b> ·  · pessoa física pode</div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 500,00</b></div>
+   <div class="kv"><span>Por unidade</span><b>R$ 500,00</b></div>
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 1.300,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: patinete eletrico foston s09 pro)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/patinete/patinete-eletrico-foston-s09-pro-com-painel-digital" target="_blank" rel="noopener"><span>Webcontinental</span><small>Patinete Elétrico Foston S09 Pro com Painel Digital</small><b>R$ 4.675,90</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1563780641" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Patinete Elétrico Foston S09 Pró Com Aplicativo Bateria 10.4</small><b>R$ 3.499,00</b></a><a class="loja" href="https://www.buscape.com.br/patinete/patinete-eletrico-e-scooter-foston-fs-s09-10400mah-n-08" target="_blank" rel="noopener"><span>Webcontinental</span><small>Patinete Elétrico E-Scooter Foston Fs S09 10400Mah Nº 08</small><b>R$ 2.974,91</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>R$ 3.499,00 × 1</small></td><td>R$ 3.499,00</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 2.624,25</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 393,64</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 2.230,61</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 500,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 125,00</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>256,9% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 1.605,61</td></tr></table></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFÂNDEGA DA RECEITA FEDERAL DO BRASIL EM MUNDO NOVO/MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147700 - MUNDO NOVO.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/223" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:223">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 223</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-224" data-chave="0100100/000006/2026:224" data-veredito="compensa">
+ <div class="foto"><img src="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/images/2026/100100/6/foto_pq_100100_2026_6_224_557594_fd1c9e2197ac3ece1b097f43a7ff3580.jpg" alt="" loading="lazy"><span class="desc">62% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito compensa"><div class="vt">✅ Compensa</div><div class="vs">Dê lance até <b>R$ 1.372,68</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>PATINETE ELETRICO FOSTON S09 PRO S N: CD36V300W25011539</h2>
+  <div class="qtd"><b>1 un</b> ·  · pessoa física pode</div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 500,00</b></div>
+   <div class="kv"><span>Por unidade</span><b>R$ 500,00</b></div>
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 1.300,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: patinete eletrico foston s09 pro)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/patinete/patinete-eletrico-foston-s09-pro-com-painel-digital" target="_blank" rel="noopener"><span>Webcontinental</span><small>Patinete Elétrico Foston S09 Pro com Painel Digital</small><b>R$ 4.675,90</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1563780641" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Patinete Elétrico Foston S09 Pró Com Aplicativo Bateria 10.4</small><b>R$ 3.499,00</b></a><a class="loja" href="https://www.buscape.com.br/patinete/patinete-eletrico-e-scooter-foston-fs-s09-10400mah-n-08" target="_blank" rel="noopener"><span>Webcontinental</span><small>Patinete Elétrico E-Scooter Foston Fs S09 10400Mah Nº 08</small><b>R$ 2.974,91</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>R$ 3.499,00 × 1</small></td><td>R$ 3.499,00</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 2.624,25</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 393,64</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 2.230,61</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 500,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 125,00</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>256,9% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 1.605,61</td></tr></table></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFÂNDEGA DA RECEITA FEDERAL DO BRASIL EM MUNDO NOVO/MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147700 - MUNDO NOVO.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/224" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:224">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 224</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-244" data-chave="0100100/000006/2026:244" data-veredito="apertado">
+ <div class="foto"><img src="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/images/2026/100100/6/foto_pq_100100_2026_6_244_557741_fd2f02bd1453624da5ceb0dc3d544ec0.jpg" alt="" loading="lazy"><span class="desc">61% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito apertado"><div class="vt">⚠️ Apertado</div><div class="vs">Dê lance até <b>R$ 16.390,29</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54783;DUAA8F5RJ00292</h2>
+  <div class="qtd"><b>20 itens diferentes</b> (20 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 15.000,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 38.000,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: aspirador po xiaomi robot vacuum s20 plus)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/aspirador-po-agua/robo-aspirador-de-po-inteligente-xiaomi-vacuum-s20-branco" target="_blank" rel="noopener"><span>KaBuM!</span><small>Robô Aspirador De Pó Inteligente Xiaomi Robot Vacuum S20</small><b>R$ 2.068,20</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1522661053" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Robô Aspirador Robot Vacuum S20 Plus Branco Xaom</small><b>R$ 3.229,15</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1584243528" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Robô Aspirador De Pó Inteligente Xiaomi Vacuum S20</small><b>R$ 2.198,24</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>soma de todos os itens com preço</small></td><td>R$ 41.779,17</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 31.334,38</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 4.700,16</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 26.634,22</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 15.000,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 3.750,00</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>42% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 7.884,22</td></tr></table><div class="obs">5 de 20 itens ficaram fora da conta (sem preço na internet).</div><details><summary>Preço de cada item</summary><table class="itens"><tr><th>Qtd</th><th>Item</th><th>Loja</th><th>Total</th></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54783;DUAA8F5RJ00292</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57869;DUAA8F5R200529</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X10 S N: 40198;BFACWF5RM50098</td><td>R$ 3.371,32</td><td>R$ 3.371,32</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54785;DUAA8F5RN01306</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57869;DUAA8F5R200449</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57873;DUAA8F5QU00096</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54785;DUAA8F5RN09314</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57873;DUAA8F5QQ00262</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N 54785DUAA8F5QE01727</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N 54785DUAA8F5QE01588</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N 54784;DUAA8F5SE01505</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54785;DUAA8F5RW01198</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54785;DUAA8F5RT04621</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54785;DUAA8F5RX03120</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM E5 S N: 53060;A2AA4F4R801266</td><td>R$ 1.424,05</td><td>R$ 1.424,05</td></tr></table></details></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFÂNDEGA DA RECEITA FEDERAL DO BRASIL EM MUNDO NOVO/MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147700 - MUNDO NOVO.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/244" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:244">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 244</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-243" data-chave="0100100/000006/2026:243" data-veredito="apertado">
+ <div class="foto"><img src="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/images/2026/100100/6/foto_pq_100100_2026_6_243_557737_f7569ba2815a83ad3bc9245317169003.jpg" alt="" loading="lazy"><span class="desc">60% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito apertado"><div class="vt">⚠️ Apertado</div><div class="vs">Dê lance até <b>R$ 17.647,62</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57873;DUAA8F5QP09028</h2>
+  <div class="qtd"><b>20 itens diferentes</b> (20 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 17.500,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 43.500,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: aspirador po xiaomi robot vacuum x20 pro)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/aspirador-po-agua/aspirador-de-po-robo-xiaomi-robot-vacuum-x20-max" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Aspirador de Pó Robô Xiaomi Robot Vacuum X20 Max</small><b>R$ 5.440,50</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1578220320" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Robot Vacuum X20 Pro Xiaomi Aspirador Robô 7000Pa Branco</small><b>R$ 4.299,91</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1578220409" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Robot Vacuum X20 Pro Xiaomi Aspirador Robô 7000Pa Branco</small><b>R$ 3.856,41</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>soma de todos os itens com preço</small></td><td>R$ 44.984,14</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 33.738,10</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 5.060,72</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 28.677,39</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 17.500,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 4.375,00</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>31,1% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 6.802,39</td></tr></table><div class="obs">5 de 20 itens ficaram fora da conta (sem preço na internet).</div><details><summary>Preço de cada item</summary><table class="itens"><tr><th>Qtd</th><th>Item</th><th>Loja</th><th>Total</th></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PRO S N: 57873;DUAA8F5QP09028</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54785;DUAA8F5QE01370</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N: 57054;B2AE7F5QS00186</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54785;DUAA8F5QE01529</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 MAX S N: 59071;DUAA8F5RA00939</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54785;DUAA8F5Q800887</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54785;DUAA8F5QE00305</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PLUS S N: 54407;BFACXF4VW04181</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 PLUS S N: 54407;BFACXF4VW00542</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 MAX S N: 59071;DUAA8F5RV01531</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM X20 MAX S N: 59071;DUAA8F5RV00027</td><td>R$ 4.299,91</td><td>R$ 4.299,91</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACCUM E10 S N 43825B2AE7F4U902463</td><td>R$ 1.898,50</td><td>R$ 1.898,50</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACCUM E10 S N 43825B2AE7F4U902305</td><td>R$ 1.898,50</td><td>R$ 1.898,50</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N: 57094;B2AE7F5QW00839</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54785;DUAA8F5QE00411</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr></table></details></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFÂNDEGA DA RECEITA FEDERAL DO BRASIL EM MUNDO NOVO/MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147700 - MUNDO NOVO.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/243" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:243">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 243</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-141" data-chave="0100100/000006/2026:141" data-veredito="conferir">
+ <div class="foto sem"><div class="semfoto">sem foto no edital</div><span class="desc">86% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito conferir"><div class="vt">🔎 Conferir à mão</div><div class="vs">Motivo: só 9 de 28 itens têm preço confiável na internet. Abra o lote e confira o preço do produto.</div></div>
+  <h2>MEMORIA INFINITY MEMORY PC3-1600 8GB 2RX8-8C-33 CX 03 - V19</h2>
+  <div class="qtd"><b>28 itens diferentes</b> (16404 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 33.790,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 236.580,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: memoria infinity memory 8gb cx 03 v19)</small></h3>
+  <div class="lojas"><div class="vazio">Não achei este produto à venda na internet.</div></div>
+  
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFANDEGA DA RFB EM PONTA PORA MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147800 - PONTA PORÃ.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/141" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:141">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 141</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-182" data-chave="0100100/000006/2026:182" data-veredito="conferir">
+ <div class="foto sem"><div class="semfoto">sem foto no edital</div><span class="desc">80% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito conferir"><div class="vt">🔎 Conferir à mão</div><div class="vs">Motivo: o preço achado na internet (R$ 56.728,08) passa de 4 vezes a avaliação da Receita (R$ 12.970,00); a busca pode ter achado outro produto. Abra o lote e confira o preço do produto.</div></div>
+  <h2>CAMERA TERMOGRAFICA FLIR ONE EDGE PRO</h2>
+  <div class="qtd"><b>10 itens diferentes</b> (10 peças) ·  · pessoa física pode</div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 2.594,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 12.970,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: camera termografica flir one edge pro)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/lead?oid=1565729121" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Smartphone Ulefone Rugone Xever 7 Pro 5g Câmera Termica Flir</small><b>R$ 5.354,91</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1565729123" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Smartphone Ulefone Rugone Xever 7 Pro 5g Câmera Termica Flir</small><b>R$ 5.219,91</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1582142337" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Ulefone Armor 25T Smartphone Robusto Câmera Térmica FLIR 5G </small><b>R$ 3.447,64</b></a></div>
+  
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> DEMAPWEB/ALF AIB-DF<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 117600 - AEROPORTO INTERNACIONAL DE BRASÍLIA.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/182" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:182">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 182</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-156" data-chave="0100100/000006/2026:156" data-veredito="conferir">
+ <div class="foto"><img src="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/images/2026/100100/6/foto_pq_100100_2026_6_156_560408_b59b6c88c68f8ead10c5e0589247df69.jpg" alt="" loading="lazy"><span class="desc">67% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito conferir"><div class="vt">🔎 Conferir à mão</div><div class="vs">Motivo: só 12 de 34 itens têm preço confiável na internet. Abra o lote e confira o preço do produto.</div></div>
+  <h2>MICROFONE DE RADIO AMADOR VOYAGER</h2>
+  <div class="qtd"><b>34 itens diferentes</b> (1090 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 24.730,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 74.210,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: microfone radio amador voyager)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/lead?oid=1535512632" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Microfone Ptt Radio Voyager 4 Pinos Para Radio Px</small><b>R$ 138,57</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1577844802" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Microfone Ptt Radio Px 4 Pinos Voyager Alta Qualidade</small><b>R$ 131,10</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1578894982" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Microfone Ptt Radio Px 4 Pinos Voyager Alta Qualidade - Radi</small><b>R$ 128,00</b></a></div>
+  
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFANDEGA DA RFB EM PONTA PORA MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147800 - PONTA PORÃ.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/156" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:156">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 156</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-354" data-chave="0100100/000006/2026:354" data-veredito="conferir">
+ <div class="foto sem"><div class="semfoto">sem foto no edital</div><span class="desc">87% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito conferir"><div class="vt">🔎 Conferir à mão</div><div class="vs">Motivo: a descrição da Receita é genérica (sem modelo definido). Abra o lote e confira o preço do produto.</div></div>
+  <h2>CAPA DE CELULAR PARA IPHONE, DIVERSAS CORES E DIVERSOS MODELOS, 3 CAIXAS</h2>
+  <div class="qtd"><b>1650 un</b> ·  · pessoa física pode</div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 2.500,00</b></div>
+   <div class="kv"><span>Por unidade</span><b>R$ 1,52</b></div>
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 19.800,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: capa celular iphone e diversos modelos 3)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/lead?oid=1188591492" target="_blank" rel="noopener"><span>Amazon</span><small>Customic Capinha Case Capa para Celular iPhone 15 (6.1&quot;), Im</small><b>R$ 150,90</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1176086283" target="_blank" rel="noopener"><span>Amazon</span><small>Customic Capinha Case Capa para Celular iPhone 15 (6.1&quot;), Im</small><b>R$ 159,00</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1450503527" target="_blank" rel="noopener"><span>Amazon</span><small>MXX Capa compatível com iPhone 2025, capa protetora de 3 cam</small><b>R$ 165,40</b></a></div>
+  
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> Depósito em Cuiabá</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/354" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:354">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 354</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-353" data-chave="0100100/000006/2026:353" data-veredito="conferir">
+ <div class="foto sem"><div class="semfoto">sem foto no edital</div><span class="desc">78% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito conferir"><div class="vt">🔎 Conferir à mão</div><div class="vs">Motivo: só 2 de 15 itens têm preço confiável na internet. Abra o lote e confira o preço do produto.</div></div>
+  <h2>DISPLAY LCD DE CELULAR DIVERSAS MARCAS E DIVERSOS MODELOS, MINUTA: 221065 - 220973 -220953</h2>
+  <div class="qtd"><b>15 itens diferentes</b> (293 peças) ·  · pessoa física pode</div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 2.500,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 11.172,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: display lcd celular e diversos modelos minuta)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/lead?oid=825854049" target="_blank" rel="noopener"><span>Amazon</span><small>Substituição de display LCD de telefone, digitalizador de te</small><b>R$ 214,42</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1451461578" target="_blank" rel="noopener"><span>Amazon</span><small>JENCYFU Tela de substituição TCL 50 Pro NxtPaper Full LCD Sc</small><b>R$ 303,08</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1505150720" target="_blank" rel="noopener"><span>Amazon</span><small>JENCYFU Tela de substituição Vortex J24 Full LCD Screen Disp</small><b>R$ 179,36</b></a></div>
+  
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ANEXO - DRFCBA<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 130100 - CUIABÁ.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/353" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:353">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 353</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-158" data-chave="0100100/000006/2026:158" data-veredito="conferir">
+ <div class="foto sem"><div class="semfoto">sem foto no edital</div><span class="desc">67% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito conferir"><div class="vt">🔎 Conferir à mão</div><div class="vs">Motivo: só 5 de 37 itens têm preço confiável na internet. Abra o lote e confira o preço do produto.</div></div>
+  <h2>MAQUINA DUPLICADORA CHAVE CONDOR XHORSE XC-009 VL 02 - T113</h2>
+  <div class="qtd"><b>37 itens diferentes</b> (306 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 30.430,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 91.290,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: maquina duplicadora chave condor xhorse xc-009 vl)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/lead?oid=1518496597" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Chave Flip Ford Condor 5PCS Xhorse XKFO01EN 4 Botões Chave F</small><b>R$ 268,03</b></a></div>
+  
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFANDEGA DA RFB EM PONTA PORA MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147800 - PONTA PORÃ.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/158" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:158">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 158</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-140" data-chave="0100100/000006/2026:140" data-veredito="conferir">
+ <div class="foto sem"><div class="semfoto">sem foto no edital</div><span class="desc">86% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito conferir"><div class="vt">🔎 Conferir à mão</div><div class="vs">Motivo: só 3 de 53 itens têm preço confiável na internet. Abra o lote e confira o preço do produto.</div></div>
+  <h2>SSD (SOLID STATE DRIVE) SANDISK 480GB VL 01 - V13</h2>
+  <div class="qtd"><b>53 itens diferentes</b> (19182 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 38.990,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 272.930,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: ssd solid state drive sandisk 480gb vl)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/lead?oid=1500304341" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Ssd 240Gb Plus Sandisk Solid State Drive</small><b>R$ 340,46</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1448787177" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Ssd 240Gb Plus Sandisk Solid State Drive</small><b>R$ 349,42</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1451358200" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Ssd 240Gb Plus Sandisk Solid State Drive</small><b>R$ 340,46</b></a></div>
+  
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFANDEGA DA RFB EM PONTA PORA MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147800 - PONTA PORÃ.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/140" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:140">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 140</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-241" data-chave="0100100/000006/2026:241" data-veredito="nao">
+ <div class="foto"><img src="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/images/2026/100100/6/foto_pq_100100_2026_6_241_557733_a7955394d63502bc852785091aa234c8.jpg" alt="" loading="lazy"><span class="desc">60% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito nao"><div class="vt">❌ Não compensa</div><div class="vs">Para valer a pena, o lance teria que ser no máximo R$ 10.412,18, e o mínimo do lote é R$ 12.000,00.</div></div>
+  <h2>ASPIRADOR DE PO ROBOROCK Q7 MAX ROBOTIC VACUUM CLEANER S N R28EBD32300235</h2>
+  <div class="qtd"><b>25 itens diferentes</b> (25 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 12.000,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 30.000,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: aspirador po roborock q7 max robotic vacuum)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/lead?oid=1519724994" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Filtro Hepa Substituto Lavável Para Aspirador De Pó Roborock</small><b>R$ 46,00</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1519725658" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Filtro Hepa Substituto Lavável Para Aspirador De Pó Roborock</small><b>R$ 61,98</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>soma de todos os itens com preço</small></td><td>R$ 26.540,85</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 19.905,64</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 2.985,85</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 16.919,79</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 12.000,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 3.000,00</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>12,8% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 1.919,79</td></tr></table><div class="obs">10 de 25 itens ficaram fora da conta (sem preço na internet).</div><details><summary>Preço de cada item</summary><table class="itens"><tr><th>Qtd</th><th>Item</th><th>Loja</th><th>Total</th></tr><tr><td>1</td><td>ASPIRADOR DE PO ROBOROCK Q7 MAX ROBOTIC VACUUM CLEANER S N R28EBD32300</td><td>R$ 53,99</td><td>R$ 53,99</td></tr><tr><td>1</td><td>ASPIRADOR DE PO ROBOROCK Q7 MAX ROBOTIC VACUUM CLEANER S N R28EBD32502</td><td>R$ 53,99</td><td>R$ 53,99</td></tr><tr><td>1</td><td>ASPIRADOR DE PO ROBOROCK Q7 MAX ROBOTIC VACUUM CLEANER S N R28EBD32502</td><td>R$ 53,99</td><td>R$ 53,99</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N 57053;B2AE7F4ZW06503</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N 57054;B2AE7F5N705089</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N 57053;B2AE7F4ZW05996</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N 57053;B2AE7F4ZY01826</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N 57053;B2AE7F4ZY02227</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N 57053;B2AE7F4ZY01325</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N 57054;B2AE7F5N705536</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N 57054;B2AE7F5N406084</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N 57054;B2AE7F5N701509</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N 57054;B2AE7F5N406087</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N 57054;B2AE7F5N705314</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N 57054;B2AE7F5N407471</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr></table></details></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFÂNDEGA DA RECEITA FEDERAL DO BRASIL EM MUNDO NOVO/MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147700 - MUNDO NOVO.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/241" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:241">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 241</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-239" data-chave="0100100/000006/2026:239" data-veredito="nao">
+ <div class="foto"><img src="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/images/2026/100100/6/foto_pq_100100_2026_6_239_557729_f2bda6dd53e1f81891397a6bc47f2567.jpg" alt="" loading="lazy"><span class="desc">60% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito nao"><div class="vt">❌ Não compensa</div><div class="vs">Para valer a pena, o lance teria que ser no máximo R$ 12.386,38, e o mínimo do lote é R$ 15.000,00.</div></div>
+  <h2>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54785;DUAA8F4YY01190</h2>
+  <div class="qtd"><b>28 itens diferentes</b> (28 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 15.000,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 37.500,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: aspirador po xiaomi robot vacuum s20 plus)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/aspirador-po-agua/robo-aspirador-de-po-inteligente-xiaomi-vacuum-s20-branco" target="_blank" rel="noopener"><span>KaBuM!</span><small>Robô Aspirador De Pó Inteligente Xiaomi Robot Vacuum S20</small><b>R$ 2.068,20</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1522661053" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Robô Aspirador Robot Vacuum S20 Plus Branco Xaom</small><b>R$ 3.229,15</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1584243528" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Robô Aspirador De Pó Inteligente Xiaomi Vacuum S20</small><b>R$ 2.198,24</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>soma de todos os itens com preço</small></td><td>R$ 31.573,12</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 23.679,84</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 3.551,98</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 20.127,86</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 15.000,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 3.750,00</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>7,3% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 1.377,86</td></tr></table><div class="obs">13 de 28 itens ficaram fora da conta (sem preço na internet).</div><details><summary>Preço de cada item</summary><table class="itens"><tr><th>Qtd</th><th>Item</th><th>Loja</th><th>Total</th></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54785;DUAA8F4YY01190</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54783;DUAA8F4YN00085</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM E10 S N: 43825;B2AE7F4RQ00447</td><td>R$ 1.498,00</td><td>R$ 1.498,00</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM E10 S N: 43825;B2AE7F4R100092</td><td>R$ 1.498,00</td><td>R$ 1.498,00</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54784;DUAA8F4XQ00960</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N: 57094;B2AE7F4XM04982</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N 57053B2AE7F4Y703202</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N 57053B2AE7F4Y703057</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N 57053B2AE7F4Y705420</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N 57053B2AE7F4Y705568</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54785;DUAA8F5PC01135</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54783;DUAA8F4Z900596</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54785;DUAA8F5PA00719</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54785;DUAA8F4X906073</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54785;DUAA8F4ZU01363</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr></table></details></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFÂNDEGA DA RECEITA FEDERAL DO BRASIL EM MUNDO NOVO/MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147700 - MUNDO NOVO.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/239" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:239">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 239</div>
+ </div>
+</article>
+<article class="card" id="l0100100-000006-2026-242" data-chave="0100100/000006/2026:242" data-veredito="nao">
+ <div class="foto"><img src="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/images/2026/100100/6/foto_pq_100100_2026_6_242_557735_d3b84928838b2d396cf1a529acdb8b05.jpg" alt="" loading="lazy"><span class="desc">60% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito nao"><div class="vt">❌ Não compensa</div><div class="vs">Para valer a pena, o lance teria que ser no máximo R$ 12.935,80, e o mínimo do lote é R$ 17.500,00.</div></div>
+  <h2>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54782;DUAA8F5PU00429</h2>
+  <div class="qtd"><b>27 itens diferentes</b> (27 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 17.500,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 43.500,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: aspirador po xiaomi robot vacuum s20 plus)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/aspirador-po-agua/robo-aspirador-de-po-inteligente-xiaomi-vacuum-s20-branco" target="_blank" rel="noopener"><span>KaBuM!</span><small>Robô Aspirador De Pó Inteligente Xiaomi Robot Vacuum S20</small><b>R$ 2.068,20</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1522661053" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Robô Aspirador Robot Vacuum S20 Plus Branco Xaom</small><b>R$ 3.229,15</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1584243528" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Robô Aspirador De Pó Inteligente Xiaomi Vacuum S20</small><b>R$ 2.198,24</b></a></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>soma de todos os itens com preço</small></td><td>R$ 32.973,60</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 24.730,20</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 3.709,53</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 21.020,67</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 17.500,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 4.375,00</td></tr><tr class="total neg"><td>Sobra no lance mínimo<small>-3,9% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>-R$ 854,33</td></tr></table><div class="obs">12 de 27 itens ficaram fora da conta (sem preço na internet).</div><details><summary>Preço de cada item</summary><table class="itens"><tr><th>Qtd</th><th>Item</th><th>Loja</th><th>Total</th></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54782;DUAA8F5PU00429</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54785;DUAA8F4W800293</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N 57054B2AE7F4YF03108</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N 57054B2AE7F4YD12428</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54783;DUAA8F4Z900617</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54783;DUAA8F4Z700592</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54783;DUAA8F4Z700585</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54783;DUAA8F4ZA01003</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54782;DUAA8F5PV00832</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N 57053B2AE7F4Y703458</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N 57054B2AE7F5N702301</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N: 57054;B2AE7F5N700878</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 S N: 57094;B2AE7F5PE00075</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54785;DUAA8F5QE02759</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr><tr><td>1</td><td>ASPIRADOR DE PO XIAOMI ROBOT VACUUM S20 PLUS S N: 54785;DUAA8F5PE02933</td><td>R$ 2.198,24</td><td>R$ 2.198,24</td></tr></table></details></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> ALFÂNDEGA DA RECEITA FEDERAL DO BRASIL EM MUNDO NOVO/MS<br><b>Aviso da Receita:</b> Este lote contém bens que se encontram em outra Unidade Administrativa: 147700 - MUNDO NOVO.</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0100100/000006/2026/lote/242" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0100100/000006/2026:242">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0100100/000006/2026 · lote 242</div>
+ </div>
+</article></div></div>
+<div class="bloco"><section class="edital">
+ <div class="ed-topo"><div><div class="ed-nome">Leilão 0700100/000016/2026</div><div class="ed-org">SUPERINTENDÊNCIA REGIONAL DA RECEITA FEDERAL DO BRASIL DA 7ª REGIÃO FISCAL</div></div><span class="tag aguarda">Proposta abre 17/12 às 09h</span></div>
+ <div class="ed-resumo">1 compensa · 0 apertados · 0 não compensam · 4 para conferir</div>
+ <ol class="linha">
+  <li><b>Mandar proposta</b><span>17/12 às 09h até 18/12 às 18h</span><small>Valor sigiloso, igual ou acima do mínimo. Sem proposta não entra na disputa.</small></li>
+  <li><b>Classificação</b><span>21/12 às 09h</span><small>Se só houver uma proposta no lote, ela ganha direto. Se houver mais, vão para a disputa a maior e as que estiverem até 10% abaixo dela (no mínimo 3).</small></li>
+  <li><b>Disputa ao vivo</b><span>21/12 às 10h</span><small>Começa no valor da maior proposta. Cada lance sobe no mínimo R$ 100 (até R$ 4.999), R$ 300 (até R$ 49.999) ou R$ 500 (acima). Dura pelo menos 1 h e cada lote fecha numa hora sorteada, em até 15 min. Lance dado não se desfaz.</small></li>
+  <li><b>Pagar e retirar</b><span>até o primeiro dia útil subsequente à data de adjudicação</span><small>Paga 100% do lance por DARF; o ICMS do estado é pago à parte na retirada. Quem não paga: multa de 20% da avaliação e suspensão.</small></li>
+ </ol>
+ <div class="ed-info"><b>Visitação para ver as mercadorias:</b> nos dias 14/12/2026 a 18/12/2026 (agendar antes com o local). Entra pelo e-CAC com conta gov.br prata ou ouro (empresa: pelo perfil do CNPJ).
+ <br><b>Contato da Receita:</b> por meio de correio eletrônico leilao.rj.srrf07@rfb.gov.br, informando no assunto da mensagem Leilão número 0700100/16/2026</div>
+ <div class="ed-links"><a href="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/pdf/2026/Edital_Completo_2026_700100_16.pdf" target="_blank" rel="noopener">Edital completo (PDF)</a> · <a href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0700100/000016/2026" target="_blank" rel="noopener">Leilão no site da Receita</a></div>
+</section><div class="grade"><article class="card" id="l0700100-000016-2026-14" data-chave="0700100/000016/2026:14" data-veredito="compensa">
+ <div class="foto sem"><div class="semfoto">sem foto no edital</div><span class="desc">96% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito compensa"><div class="vt">✅ Compensa</div><div class="vs">Dê lance até <b>R$ 595.442,58</b>. Acima disso a sobra fica menor que 30%.</div></div>
+  <h2>RADIO AM FM REF HF-Q3 B-13 SD-610 E9 BS-12 YST-888 B-30</h2>
+  <div class="qtd"><b>3 itens diferentes</b> (17865 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 24.820,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 706.470,15</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: radio am fm hf-q3 b-13 sd-610 e9)</small></h3>
+  <div class="lojas"><div class="vazio">Não achei este produto à venda na internet.</div></div>
+  <div class="conta"><div class="tit">A conta</div><table><tr><td>Preço nas lojas (novo)<small>soma de todos os itens com preço</small></td><td>R$ 1.517.794,80</td></tr><tr><td>Revenda estimada (75%)<small>sem garantia e sem nota de loja, vende abaixo</small></td><td>R$ 1.138.346,10</td></tr><tr><td>− Tarifa de venda (15%)<small>comissão do Mercado Livre e afins</small></td><td>− R$ 170.751,92</td></tr><tr><td>= Você recebe<small></small></td><td>R$ 967.594,19</td></tr><tr><td>− Lance mínimo<small></small></td><td>− R$ 24.820,00</td></tr><tr><td>− ICMS  (20%)<small>cobrado pelo estado na retirada, por dentro</small></td><td>− R$ 6.205,00</td></tr><tr class="total pos"><td>Sobra no lance mínimo<small>3018,8% sobre o que pagou · frete e imposto da sua venda não entram</small></td><td>R$ 936.569,19</td></tr></table><div class="obs">1 de 3 itens ficaram fora da conta (sem preço na internet).</div><div class="obs">Lote de atacado (17865 peças): a conta supõe vender tudo, o que leva tempo e pede canal de venda grande.</div><details><summary>Preço de cada item</summary><table class="itens"><tr><th>Qtd</th><th>Item</th><th>Loja</th><th>Total</th></tr><tr><td>15220</td><td>CABO USB REF JL-CABOUSB 1.8M JL-USB 2.0 TO SATA Y-CABO USB 1.0M JL-USB</td><td>R$ 94,14</td><td>R$ 1.432.810,80</td></tr><tr><td>300</td><td>OCULOS 3D REF WJL-VR2</td><td>R$ 283,28</td><td>R$ 84.984,00</td></tr></table></details></div>
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> Porto Seco de Mesquita</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0700100/000016/2026/lote/14" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0700100/000016/2026:14">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0700100/000016/2026 · lote 14</div>
+ </div>
+</article>
+<article class="card" id="l0700100-000016-2026-6" data-chave="0700100/000016/2026:6" data-veredito="conferir">
+ <div class="foto sem"><div class="semfoto">sem foto no edital</div><span class="desc">84% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito conferir"><div class="vt">🔎 Conferir à mão</div><div class="vs">Motivo: o preço achado na internet (R$ 8.021.716,78) passa de 4 vezes a avaliação da Receita (R$ 75.337,43); a busca pode ter achado outro produto. Abra o lote e confira o preço do produto.</div></div>
+  <h2>DVR MODELO H-264 NW (COMPONENTE DO KIT DVR2016 - REF. SY603 - 40 PEÇAS</h2>
+  <div class="qtd"><b>12 itens diferentes</b> (9251 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 12.000,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 75.337,43</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: dvr h-264 nw componente do kit dvr2016)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/lead?oid=170185217" target="_blank" rel="noopener"><span>Amazon</span><small>DVR 4 Canais Intelbras HD 720p + 1 IP H.265+ Até 12TB 5 em 1</small><b>R$ 1.902,88</b></a></div>
+  
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> Porto Seco de Mesquita</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0700100/000016/2026/lote/6" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0700100/000016/2026:6">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0700100/000016/2026 · lote 6</div>
+ </div>
+</article>
+<article class="card" id="l0700100-000016-2026-15" data-chave="0700100/000016/2026:15" data-veredito="conferir">
+ <div class="foto sem"><div class="semfoto">sem foto no edital</div><span class="desc">96% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito conferir"><div class="vt">🔎 Conferir à mão</div><div class="vs">Motivo: só 6 de 22 itens têm preço confiável na internet. Abra o lote e confira o preço do produto.</div></div>
+  <h2>CAMERA FOTOGRAFICA DIGIT. NAO INFORMADO NAO INFORMADO DYQ-SJ4000 - CAMERA ESPORTIVA DIGITA</h2>
+  <div class="qtd"><b>22 itens diferentes</b> (177332 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 2.670,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 75.975,29</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: camera fotografica digit camera esportiva digital resolucao)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/lead?oid=1581969810" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Lumix Câmera Fotografica Digit. S5iix Corpo Preto</small><b>R$ 18.478,24</b></a></div>
+  
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> Porto Seco de Mesquita</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0700100/000016/2026/lote/15" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0700100/000016/2026:15">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0700100/000016/2026 · lote 15</div>
+ </div>
+</article>
+<article class="card" id="l0700100-000016-2026-16" data-chave="0700100/000016/2026:16" data-veredito="conferir">
+ <div class="foto sem"><div class="semfoto">sem foto no edital</div><span class="desc">96% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito conferir"><div class="vt">🔎 Conferir à mão</div><div class="vs">Motivo: só 14 de 29 itens têm preço confiável na internet. Abra o lote e confira o preço do produto.</div></div>
+  <h2>BABA ELETRONICA REF L-84VB601</h2>
+  <div class="qtd"><b>29 itens diferentes</b> (163745 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 3.530,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 100.346,15</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: baba eletronica)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/baba-eletronica/baba-eletronica-motorola-com-camera-300-metros-mbp481" target="_blank" rel="noopener"><span>Amazon</span><small>Babá Eletrônica Motorola com Câmera 300 metros MBP481</small><b>R$ 695,15</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1577842987" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Babá Eletrônica Ultra View Safety 1St</small><b>R$ 899,00</b></a><a class="loja" href="https://www.buscape.com.br/baba-eletronica/baba-eletronica-multilaser-com-camera-bb126" target="_blank" rel="noopener"><span>Amazon</span><small>Babá Eletrônica Multilaser com Câmera Visão Noturna 250 metr</small><b>R$ 873,18</b></a></div>
+  
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> Porto Seco de Mesquita</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0700100/000016/2026/lote/16" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0700100/000016/2026:16">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0700100/000016/2026 · lote 16</div>
+ </div>
+</article>
+<article class="card" id="l0700100-000016-2026-4" data-chave="0700100/000016/2026:4" data-veredito="conferir">
+ <div class="foto sem"><div class="semfoto">sem foto no edital</div><span class="desc">83% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito conferir"><div class="vt">🔎 Conferir à mão</div><div class="vs">Motivo: o preço achado na internet (R$ 179.100,00) passa de 4 vezes a avaliação da Receita (R$ 5.283,00); a busca pode ter achado outro produto. Abra o lote e confira o preço do produto.</div></div>
+  <h2>RADIO UHF VHF FM - WALKY TALKY BAOFENG BF-388A</h2>
+  <div class="qtd"><b>2 itens diferentes</b> (900 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 900,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 5.283,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: radio uhf vhf fm walky talky baofeng)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/lead?oid=1537213801" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Rádio Walk Talk Comunicador Baofeng UV-5R Dual Band Uhf Vhf </small><b>R$ 199,00</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1548660705" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Rádio Comunicador Dual Band VHF UHF Baofeng UV-5R 5W Com Rád</small><b>R$ 158,65</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1472598394" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Radio Baofeng Uv5R Comunicador Walk Tok Profissional Uhf Vhf</small><b>R$ 268,15</b></a></div>
+  
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> Porto Seco de Mesquita</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0700100/000016/2026/lote/4" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0700100/000016/2026:4">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0700100/000016/2026 · lote 4</div>
+ </div>
+</article></div></div>
+<div class="bloco"><section class="edital">
+ <div class="ed-topo"><div><div class="ed-nome">Leilão 0717800/000005/2026</div><div class="ed-org">PORTO DE ITAGUAÍ</div></div><span class="tag aguarda">Proposta abre 16/12 às 11h</span></div>
+ <div class="ed-resumo">0 compensam · 0 apertados · 0 não compensam · 2 para conferir</div>
+ <ol class="linha">
+  <li><b>Mandar proposta</b><span>16/12 às 11h até 21/12 às 18h</span><small>Valor sigiloso, igual ou acima do mínimo. Sem proposta não entra na disputa.</small></li>
+  <li><b>Classificação</b><span>22/12 às 11h</span><small>Se só houver uma proposta no lote, ela ganha direto. Se houver mais, vão para a disputa a maior e as que estiverem até 10% abaixo dela (no mínimo 3).</small></li>
+  <li><b>Disputa ao vivo</b><span>22/12 às 14h</span><small>Começa no valor da maior proposta. Cada lance sobe no mínimo R$ 100 (até R$ 4.999), R$ 300 (até R$ 49.999) ou R$ 500 (acima). Dura pelo menos 1 h e cada lote fecha numa hora sorteada, em até 15 min. Lance dado não se desfaz.</small></li>
+  <li><b>Pagar e retirar</b><span>até o primeiro dia útil subsequente à data de adjudicação</span><small>Paga 100% do lance por DARF; o ICMS do estado é pago à parte na retirada. Quem não paga: multa de 20% da avaliação e suspensão.</small></li>
+ </ol>
+ <div class="ed-info"><b>Visitação para ver as mercadorias:</b> nos dias 15, 16, 17 e 18 de dezembro de 2026, das 09h30 às 12h00 e das 13h30 às 16h00. Entra pelo e-CAC com conta gov.br prata ou ouro (empresa: pelo perfil do CNPJ).
+ <br><b>Contato da Receita:</b> leilao.rj.alfigi@rfb.gov.br</div>
+ <div class="ed-links"><a href="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/pdf/2026/Edital_Completo_2026_717800_5.pdf" target="_blank" rel="noopener">Edital completo (PDF)</a> · <a href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0717800/000005/2026" target="_blank" rel="noopener">Leilão no site da Receita</a></div>
+</section><div class="grade"><article class="card" id="l0717800-000005-2026-7" data-chave="0717800/000005/2026:7" data-veredito="conferir">
+ <div class="foto"><img src="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/images/2026/717800/5/foto_pq_717800_2026_5_7_557887_a039ae33ea3c432e6ad5d699d98668e1.jpg" alt="" loading="lazy"><span class="desc">68% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito conferir"><div class="vt">🔎 Conferir à mão</div><div class="vs">Motivo: só 11 de 24 itens têm preço confiável na internet. Abra o lote e confira o preço do produto.</div></div>
+  <h2>ADAPTADOR USB GEDAY DE MESA CRR-7063</h2>
+  <div class="qtd"><b>24 itens diferentes</b> (55088 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 20.400,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 64.000,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: adaptador usb geday mesa)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/lead?oid=1563839484" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Headset Gamer Warrior Rama P3+USB Stereo Adaptador P2 LED Ve</small><b>R$ 260,68</b></a></div>
+  
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> Sepetiba TECON S/A</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0717800/000005/2026/lote/7" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0717800/000005/2026:7">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0717800/000005/2026 · lote 7</div>
+ </div>
+</article>
+<article class="card" id="l0717800-000005-2026-11" data-chave="0717800/000005/2026:11" data-veredito="conferir">
+ <div class="foto"><img src="https://storagegw.estaleiro.serpro.gov.br/sle-pro-publico/arquivos/images/2026/717800/5/foto_pq_717800_2026_5_11_557955_e682b97bd6c2dac55ef09c74afee224a.jpg" alt="" loading="lazy"><span class="desc">62% abaixo da avaliação</span></div>
+ <div class="corpo">
+  <div class="veredito conferir"><div class="vt">🔎 Conferir à mão</div><div class="vs">Motivo: o preço achado na internet (R$ 1.064.028,35) passa de 4 vezes a avaliação da Receita (R$ 72.000,00); a busca pode ter achado outro produto. Abra o lote e confira o preço do produto.</div></div>
+  <h2>ACESS DE COMPUTADOR MICROSOFT TECLADO TC</h2>
+  <div class="qtd"><b>10 itens diferentes</b> (13929 peças) ·  · <span class="pj">só com CNPJ</span></div>
+  <div class="nums">
+   <div class="kv"><span>Lance mínimo</span><b>R$ 27.000,00</b></div>
+   
+   <div class="kv"><span>Avaliação da Receita</span><b class="cinza">R$ 72.000,00</b></div>
+  </div>
+  <h3>Na internet <small>(busquei: acess computador microsoft teclado tc)</small></h3>
+  <div class="lojas"><a class="loja" href="https://www.buscape.com.br/teclado/teclado-flat-usb-branco-oex-tc-304-teclado-com-fio-para-pc" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Teclado flat usb branco oex tc 304 teclado com fio para pc</small><b>R$ 74,96</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1478403836" target="_blank" rel="noopener"><span>Amazon</span><small>BDNET, Kit Teclado Sem Fio Para Microsoft Desktop 850 Wirele</small><b>R$ 148,66</b></a><a class="loja" href="https://www.buscape.com.br/lead?oid=1370963413" target="_blank" rel="noopener"><span>Magazine Luiza</span><small>Teclado slim usb branco oex tc 300 teclado com fio para pc</small><b>R$ 74,96</b></a></div>
+  
+  <div class="motivo"><b>Por que está em leilão:</b> mercadoria apreendida ou abandonada na alfândega (contrabando, imposto não pago ou carga não retirada). Vende-se no estado em que está, sem garantia.<br><b>Onde está:</b> Sepetiba TECON S/A</div>
+  <div class="acoes"><a class="botao" href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal/edital/0717800/000005/2026/lote/11" target="_blank" rel="noopener">Abrir o lote na Receita</a>
+  <button class="seguir" type="button" data-chave="0717800/000005/2026:11">☆ Acompanhar</button></div>
+  <div class="rodape">Edital 0717800/000005/2026 · lote 11</div>
+ </div>
+</article></div></div>
+<div id="vazio" class="nada oculto">Nada nesta aba agora.</div>
+</div>
+<footer>O lance mínimo é o começo: no leilão o preço sobe. Os preços da internet são de produto parecido: confira o modelo antes do lance.
+Comprar é decisão do presidente. <a href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal" target="_blank" rel="noopener">Portal de leilões da Receita</a></footer>
+<script>(function(){
+var K='radar-seguindo';function ler(){try{return JSON.parse(localStorage.getItem(K)||'[]')}catch(e){return[]}}
+function gravar(l){try{localStorage.setItem(K,JSON.stringify(l))}catch(e){}}
+var seg=ler(),aba='compensa';
+function pinta(){document.querySelectorAll('.card').forEach(function(c){var s=seg.indexOf(c.dataset.chave)>=0;c.classList.toggle('seguindo',s);
+var b=c.querySelector('.seguir');b.classList.toggle('on',s);b.textContent=s?'★ Acompanhando':'☆ Acompanhar';
+var v=c.dataset.veredito,mostra=aba==='todos'||(aba==='compensa'&&(v==='compensa'||v==='apertado'))||(aba==='seguindo'&&s)||(aba==='conferir'&&v==='conferir');
+c.classList.toggle('oculto',!mostra)});
+document.querySelectorAll('.bloco').forEach(function(b){b.classList.toggle('oculto',!b.querySelector('.card:not(.oculto)'))});
+var vazio=!document.querySelector('.card:not(.oculto)');document.getElementById('vazio').classList.toggle('oculto',!vazio);
+document.getElementById('nseg').textContent=seg.length;
+document.querySelectorAll('.abas button').forEach(function(b){b.classList.toggle('on',b.dataset.aba===aba)})}
+document.addEventListener('click',function(e){var b=e.target.closest('.seguir');if(b){var k=b.dataset.chave,i=seg.indexOf(k);
+if(i>=0)seg.splice(i,1);else seg.push(k);gravar(seg);pinta()}var a=e.target.closest('.abas button');if(a){aba=a.dataset.aba;pinta()}});
+pinta()})();</script>
+</body></html>
