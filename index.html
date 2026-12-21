@@ -1,0 +1,98 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Radar de leilões</title><style>:root{--fundo:#f3f5f9;--card:#fff;--tinta:#0d1b2e;--suave:#5b6b80;--azul:#07204a;--acento:#418efd;--verde:#12805c;--linha:#e3e8ef;--amar:#b45309;--verm:#c2410c;
+--vfundo:#e7f6ef;--afundo:#fff4e0;--rfundo:#fdecea;--cfundo:#eef2f8}
+@media (prefers-color-scheme:dark){:root{--fundo:#0b1220;--card:#131c2e;--tinta:#e8eef7;--suave:#9aa9bd;--azul:#0f2d63;--acento:#6aa6ff;--verde:#38c793;--linha:#22304a;--amar:#f0a54a;--verm:#ff7a59;
+--vfundo:#10302a;--afundo:#3a2a10;--rfundo:#3a1b16;--cfundo:#1a2438}}
+*{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--tinta);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--azul);color:#fff;padding:20px 16px}header h1{margin:0;font-size:22px}header p{margin:6px 0 0;opacity:.85;overflow-wrap:anywhere}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.placar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.placar div{background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:10px;text-align:center}.placar b{display:block;font-size:24px}
+.placar .c b{color:var(--verde)}.placar .a b{color:var(--amar)}.placar .n b{color:var(--verm)}.placar span{font-size:12px;color:var(--suave)}
+.abas{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}.abas button{border:1px solid var(--linha);background:var(--card);color:var(--tinta);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer}
+.abas button.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+details.premissas{background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:10px 14px;margin-bottom:14px;color:var(--suave);font-size:14px}
+details.premissas summary{font-weight:600;color:var(--tinta);cursor:pointer}details.premissas li{margin:3px 0}
+.edital{background:var(--card);border:1px solid var(--linha);border-left:5px solid var(--acento);border-radius:14px;padding:14px;margin:18px 0 12px}
+.ed-topo{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}.ed-nome{font-weight:700;font-size:17px}.ed-org{color:var(--suave);font-size:13px}
+.tag{border-radius:999px;padding:4px 10px;font-weight:600;font-size:13px}.tag.aberto{background:var(--vfundo);color:var(--verde)}.tag.aguarda{background:var(--afundo);color:var(--amar)}
+.ed-resumo{margin:8px 0;font-weight:600}
+.linha{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+.linha li{background:var(--fundo);border-radius:10px;padding:8px 10px;counter-increment:passo}.linha b{display:block}.linha span{display:block;color:var(--acento);font-weight:600}
+.linha small{display:block;color:var(--suave);font-size:12.5px;margin-top:2px}
+.ed-info{font-size:13.5px;color:var(--suave)}.ed-info b{color:var(--tinta)}.ed-links{margin-top:8px;font-size:14px}.ed-links a{color:var(--acento)}
+.grade{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.card{background:var(--card);border:1px solid var(--linha);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.card.seguindo{outline:3px solid var(--acento)}
+.foto{position:relative;aspect-ratio:4/3;background:#dfe5ee}.foto img{width:100%;height:100%;object-fit:cover;display:block}.foto.sem{aspect-ratio:auto;height:56px}
+.semfoto{display:grid;place-items:center;height:100%;color:var(--suave)}
+.desc{position:absolute;left:10px;top:10px;background:rgba(7,32,74,.85);color:#fff;font-weight:600;font-size:13px;padding:4px 10px;border-radius:999px}
+.novo{position:absolute;right:10px;top:10px;background:var(--acento);color:#fff;font-weight:700;padding:4px 10px;border-radius:999px}
+.corpo{padding:14px;display:flex;flex-direction:column;gap:10px}h2{margin:0;font-size:16px}
+.veredito{border-radius:12px;padding:10px 12px}.veredito .vt{font-weight:800;font-size:18px}.veredito .vs{font-size:14px;margin-top:2px}
+.veredito.compensa{background:var(--vfundo);color:var(--verde)}.veredito.apertado{background:var(--afundo);color:var(--amar)}
+.veredito.nao{background:var(--rfundo);color:var(--verm)}.veredito.conferir{background:var(--cfundo);color:var(--suave)}.veredito .vs b{font-size:16px}
+.qtd{color:var(--suave)}.qtd b{color:var(--tinta);font-size:17px}.pj{color:var(--amar);font-weight:600}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kv{background:var(--fundo);border-radius:10px;padding:8px}
+.kv span{display:block;font-size:11px;color:var(--suave);text-transform:uppercase;letter-spacing:.03em}.kv b{font-size:16px}.cinza{color:var(--suave)}
+h3{margin:4px 0 0;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--suave)}h3 small{text-transform:none;letter-spacing:0}
+.lojas{display:flex;flex-direction:column;gap:6px}.loja{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;text-decoration:none;color:inherit;
+border:1px solid var(--linha);border-radius:10px;padding:8px 10px}.loja span{font-weight:600}.loja small{grid-column:1;color:var(--suave)}
+.loja b{grid-row:1/3;grid-column:2;align-self:center;font-size:16px;color:var(--verde)}
+.vazio{color:var(--suave);font-style:italic}
+.conta{border:2px solid var(--linha);border-radius:12px;padding:10px}.conta .tit{font-weight:700;margin-bottom:4px}
+.conta table{width:100%;border-collapse:collapse;font-size:14px}.conta td{padding:5px 0;border-bottom:1px solid var(--linha);vertical-align:top}
+.conta td:last-child{text-align:right;white-space:nowrap;font-weight:600;padding-left:8px}.conta td small{display:block;color:var(--suave);font-size:12px;font-weight:400}
+.conta tr.total td{border-bottom:0;font-size:16px;font-weight:800}.conta tr.total.pos td:last-child{color:var(--verde)}.conta tr.total.neg td:last-child{color:var(--verm)}
+.conta .obs{font-size:12.5px;color:var(--amar);margin-top:6px}
+table.itens{font-size:13px;margin-top:6px}table.itens th{color:var(--suave);font-weight:600;font-size:11px;text-transform:uppercase;text-align:left}
+table.itens td,table.itens th{padding:4px 4px;border-bottom:1px solid var(--linha)}table.itens td:nth-child(3),table.itens td:nth-child(4){text-align:right;white-space:nowrap}
+.motivo{font-size:13px;color:var(--suave);background:var(--fundo);border-radius:10px;padding:8px 10px}.motivo b{color:var(--tinta)}
+.acoes{display:grid;grid-template-columns:1fr auto;gap:8px}
+.botao{display:block;text-align:center;background:var(--azul);color:#fff;text-decoration:none;font-weight:600;padding:10px;border-radius:10px}
+.seguir{border:1px solid var(--acento);background:transparent;color:var(--acento);border-radius:10px;padding:0 12px;font:inherit;font-weight:600;cursor:pointer}
+.seguir.on{background:var(--acento);color:#fff}
+details{color:var(--suave)}summary{cursor:pointer}
+.rodape{font-size:12px;color:var(--suave);border-top:1px solid var(--linha);padding-top:8px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 32px;color:var(--suave);font-size:13px}footer a{color:var(--acento)}
+.nada{background:var(--card);border-radius:14px;padding:24px;text-align:center;color:var(--suave)}
+.oculto{display:none!important}
+@media (max-width:420px){.placar{grid-template-columns:repeat(2,minmax(0,1fr))}}</style></head><body>
+<header><h1>Radar de leilões</h1><p>Leilões da Receita do Brasil inteiro · eletrônico, celular, informática, ferramenta e equipamento ·
+lance mínimo até a metade da avaliação · atualizado 21/12 às 19:07 (de novo às 8h10 e às 18h10)</p></header>
+<div class="wrap">
+<div class="placar"><div class="c"><b>0</b><span>compensam</span></div><div class="a"><b>0</b><span>apertados</span></div>
+<div class="n"><b>0</b><span>não compensam</span></div><div><b>0</b><span>para conferir</span></div></div>
+<div class="abas"><button data-aba="compensa" class="on">Compensam</button><button data-aba="seguindo">Acompanhando (<span id="nseg">0</span>)</button>
+<button data-aba="conferir">Para conferir</button><button data-aba="todos">Todos (0)</button></div>
+<details class="premissas"><summary>Como a conta é feita</summary><ul>
+<li><b>Preço nas lojas:</b> para cada item do lote, o preço do meio entre 3 lojas do Buscapé (produto novo), vezes a quantidade.</li>
+<li><b>Revenda:</b> 75% do preço da loja, porque mercadoria de leilão não tem garantia nem nota de loja.</li>
+<li><b>Tarifa de venda:</b> 15% (comissão do Mercado Livre e afins).</li>
+<li><b>ICMS:</b> do estado onde a mercadoria está, cobrado na retirada e calculado por dentro. Alíquotas de 2026: AC 19%, AL 20,5%, AM 20%, AP 18%, BA 20,5%, CE 20%, DF 20%, ES 17%, GO 19%, MA 23%, MG 18%, MS 17%, MT 17%, PA 19%, PB 20%, PE 20,5%, PI 22,5%, PR 19,5%, RJ 22%, RN 20%, RO 19,5%, RR 20%, RS 17%, SC 17%, SE 19%, SP 18%, TO 20%. O edital pode trazer regra própria.</li>
+<li><b>Compensa:</b> quando sobra pelo menos 30% sobre o que se paga (lance + ICMS). O "lance até" é o maior lance que ainda deixa essa sobra.
+<b>Apertado:</b> só compensa perto do mínimo. <b>Conferir à mão:</b> o preço na internet não cobre o lote.</li>
+<li><b>Não entram na conta:</b> frete ou ida para buscar e o imposto da sua venda (depende do regime do CNPJ).</li>
+<li><b>Pessoa física</b> só pode arrematar para uso próprio. Para revender, arremate com o CNPJ.</li></ul></details>
+
+<div id="vazio" class="nada oculto">Nada nesta aba agora.</div>
+</div>
+<footer>O lance mínimo é o começo: no leilão o preço sobe. Os preços da internet são de produto parecido: confira o modelo antes do lance.
+Comprar é decisão sua. <a href="https://www25.receita.fazenda.gov.br/sle-sociedade/portal" target="_blank" rel="noopener">Portal de leilões da Receita</a></footer>
+<script>(function(){
+var K='radar-seguindo';function ler(){try{return JSON.parse(localStorage.getItem(K)||'[]')}catch(e){return[]}}
+function gravar(l){try{localStorage.setItem(K,JSON.stringify(l))}catch(e){}}
+var seg=ler(),aba='compensa';
+function pinta(){document.querySelectorAll('.card').forEach(function(c){var s=seg.indexOf(c.dataset.chave)>=0;c.classList.toggle('seguindo',s);
+var b=c.querySelector('.seguir');b.classList.toggle('on',s);b.textContent=s?'★ Acompanhando':'☆ Acompanhar';
+var v=c.dataset.veredito,mostra=aba==='todos'||(aba==='compensa'&&(v==='compensa'||v==='apertado'))||(aba==='seguindo'&&s)||(aba==='conferir'&&v==='conferir');
+c.classList.toggle('oculto',!mostra)});
+document.querySelectorAll('.bloco').forEach(function(b){b.classList.toggle('oculto',!b.querySelector('.card:not(.oculto)'))});
+var vazio=!document.querySelector('.card:not(.oculto)');document.getElementById('vazio').classList.toggle('oculto',!vazio);
+document.getElementById('nseg').textContent=seg.length;
+document.querySelectorAll('.abas button').forEach(function(b){b.classList.toggle('on',b.dataset.aba===aba)})}
+document.addEventListener('click',function(e){var b=e.target.closest('.seguir');if(b){var k=b.dataset.chave,i=seg.indexOf(k);
+if(i>=0)seg.splice(i,1);else seg.push(k);gravar(seg);pinta()}var a=e.target.closest('.abas button');if(a){aba=a.dataset.aba;pinta()}});
+pinta()})();</script>
+</body></html>
